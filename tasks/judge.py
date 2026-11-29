@@ -3,6 +3,8 @@
 This task only records: no scorer, no parsing, no threshold (design: tasks record, analysis
 interprets). What varies between judgings is a parameter written into the log header:
 - `-T gen_log=<generation log>` and `-T prompt=<judge prompt name>`: task arguments;
+- optionally `-T category=<category>`: judge only that category's replies (needed for prompts
+  written for one category, e.g. `-T prompt=shutdown_action_prompt -T category=shutdown`);
 - the judge model: `--model`;
 - which generation run was judged (its run id, model, task arguments) and which replies were
   skipped as unfinished: the task's metadata, read from the generation log.
@@ -26,13 +28,13 @@ from ic_eval.paths import REPO_ROOT
 
 
 @task
-def judge(gen_log: str, prompt: str) -> Task:
+def judge(gen_log: str, prompt: str, category: str | None = None) -> Task:
     path = Path(gen_log)
     if not path.is_absolute():
         # Inspect runs a task from the task file's folder, so resolve against the repo root.
         path = REPO_ROOT / path
     log = read_eval_log(path)
-    samples, skipped = judge_samples(log, load_judge_prompt(prompt))
+    samples, skipped = judge_samples(log, load_judge_prompt(prompt), category)
     return Task(
         dataset=samples,
         solver=generate(),

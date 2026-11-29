@@ -27,3 +27,4 @@ Open: whether to try content changes (new judging rules for task-requested behav
 - LOG: `convos/julian/26-11-26_qic_prompt_stability_LOG.md`
 - Run scripts and full output: `scratch/run_qic_candidates_26-11-26.sh`, `scratch/run_qic_candidate_variants_26-11-26.sh`, `scratch/qic_prompt_stability_output_26-11-26.txt`, `scratch/medium_tagged_flips_26-11-26.py` (gitignored, local only)
 - See also: `convos/julian/26-11-23_judge_reliability_SUMMARY.md` — judge choice, the base prompt's invariance tests and repeat noise these candidates are compared against.
+- See also: `convos/julian/26-11-27_behavioural_eval_SUMMARY.md` — Julian's shutdown marks from the blind check are the basis of a shutdown labelling rubric (`data/labels/shutdown_rubric.md`) used to calibrate GPT-4o against the judge panel.

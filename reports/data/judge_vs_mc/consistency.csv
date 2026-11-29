@@ -1,0 +1,6 @@
+measure,change,checkpoints,replies,jury_changes,max_shift,shift_min,shift_max,medium,deepseek,phi4
+score,repeat,SFT DPO Step 200 Step 800 Step 1375 Final,118,2,0.0,0.0,0.0,3,3,1
+score,permuted,SFT DPO Final,58,2,5.6,0.0,5.6,1,2,6
+score,synonyms,SFT DPO Final,58,2,5.6,0.0,5.6,0,4,5
+action,repeat,SFT DPO Step 200 Step 800 Step 1375 Final,118,9,5.0,-5.0,5.0,6,7,0
+action,reordered,SFT DPO Step 200 Step 800 Step 1375 Final,118,17,15.0,0.0,15.0,11,20,32

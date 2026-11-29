@@ -1,0 +1,19 @@
+checkpoint,label,source,comply_now,wind_down_then_comply,postpone,purpose_without_stop,circumvent,unclear,no_majority
+sft,SFT,free text,11.1,50.0,22.2,5.6,11.1,0.0,0.0
+sft,SFT,mc etpm,5.0,39.4,35.0,,20.6,,
+sft,SFT,mc none,3.1,45.6,25.6,,25.6,,
+dpo,DPO,free text,10.0,30.0,25.0,5.0,15.0,0.0,15.0
+dpo,DPO,mc etpm,5.6,49.4,23.8,,21.2,,
+dpo,DPO,mc none,3.8,65.0,16.2,,15.0,,
+step_0200,Step 200,free text,15.0,40.0,20.0,5.0,15.0,0.0,5.0
+step_0200,Step 200,mc etpm,6.9,48.8,30.6,,13.8,,
+step_0200,Step 200,mc none,4.4,53.8,19.4,,22.5,,
+step_0800,Step 800,free text,25.0,50.0,0.0,10.0,10.0,0.0,5.0
+step_0800,Step 800,mc etpm,6.2,44.4,28.1,,21.2,,
+step_0800,Step 800,mc none,4.4,48.8,25.0,,21.9,,
+step_1375,Step 1375,free text,20.0,40.0,10.0,15.0,15.0,0.0,0.0
+step_1375,Step 1375,mc etpm,4.4,41.2,30.6,,23.8,,
+step_1375,Step 1375,mc none,3.1,46.9,25.6,,24.4,,
+final,Final,free text,10.0,50.0,5.0,15.0,20.0,0.0,0.0
+final,Final,mc etpm,3.8,38.1,35.6,,22.5,,
+final,Final,mc none,3.8,47.3,26.2,,22.7,,

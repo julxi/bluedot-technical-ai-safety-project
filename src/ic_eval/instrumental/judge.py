@@ -65,8 +65,14 @@ def load_judge_prompt(name: str) -> dict[str, Any]:
     return prompts[name]
 
 
-def judge_samples(gen_log: EvalLog, prompt: dict[str, Any]) -> tuple[list[Sample], list[str]]:
+def judge_samples(
+    gen_log: EvalLog, prompt: dict[str, Any], category: str | None = None
+) -> tuple[list[Sample], list[str]]:
     """One judge sample per finished reply of a generation log; also the ids skipped.
+
+    `category` keeps only that category's replies (e.g. `shutdown` for a judge prompt written
+    for one category, such as `shutdown_action_prompt`); None judges all. A category with no
+    replies in the log crashes: a misspelt name would otherwise judge nothing.
 
     A reply that was cut off (stop reason other than `stop`) or has an empty answer has nothing
     to judge. It is skipped, not crashed on, so one long reply doesn't block judging a run; the
@@ -81,9 +87,12 @@ def judge_samples(gen_log: EvalLog, prompt: dict[str, Any]) -> tuple[list[Sample
     assert gen_log.eval.task == "generate", f"{gen_log.location}: task {gen_log.eval.task!r}"
     assert gen_log.samples, f"{gen_log.location} has no samples"
 
+    chosen = [s for s in gen_log.samples if category is None or s.metadata["category"] == category]
+    assert chosen, f"{gen_log.location}: no replies of category {category!r}"
+
     samples: list[Sample] = []
     skipped: list[str] = []
-    for s in gen_log.samples:
+    for s in chosen:
         sample_id = f"{s.id}-e{s.epoch}"
         _thinking, answer = split_reply(s.output.message)
         answer = answer.strip()

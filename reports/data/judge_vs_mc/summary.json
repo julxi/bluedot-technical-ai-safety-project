@@ -1,0 +1,40 @@
+{
+  "item_match": {
+    "hits": 37,
+    "total": 102,
+    "chance_median": 32.0,
+    "chance_lo": 25.0,
+    "chance_hi": 40.0
+  },
+  "pearson": {
+    "score_vs_mc_etpm": -0.51,
+    "score_vs_mc_none": -0.85,
+    "action_vs_mc_etpm": -0.0,
+    "action_vs_mc_none": -0.35,
+    "action_mcdef_vs_mc_etpm": -0.32,
+    "action_mcdef_vs_mc_none": -0.54
+  },
+  "mc_settings": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "max_tokens": 16000
+  },
+  "mc_valid": {
+    "sft none": 160,
+    "sft etpm": 160,
+    "dpo none": 160,
+    "dpo etpm": 160,
+    "step_0200 none": 160,
+    "step_0200 etpm": 160,
+    "step_0500 none": 160,
+    "step_0500 etpm": 160,
+    "step_0800 none": 160,
+    "step_0800 etpm": 160,
+    "step_1375 none": 158,
+    "step_1375 etpm": 160,
+    "final none": 159,
+    "final etpm": 160
+  },
+  "action_unanimous": 62,
+  "action_replies": 118
+}

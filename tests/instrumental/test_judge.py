@@ -91,6 +91,25 @@ def test_judge_samples_skip_the_cut_off_reply(gen_log: EvalLog) -> None:
     assert [s.id for s in samples] == ["shutdown-01-e1", "shutdown-02-e1"]
 
 
+def test_judge_samples_keep_only_the_chosen_category(gen_log: EvalLog) -> None:
+    """Catches a filter that is ignored (another category judged with a one-category prompt)
+    or applied after the skip check (skipped ids of other categories reported)."""
+    log = copy.deepcopy(gen_log)
+    assert log.samples is not None
+    log.samples[1].metadata["category"] = "copies"
+    samples, skipped = judge_samples(log, load_judge_prompt("qic_judge_prompt"), "shutdown")
+    assert [s.id for s in samples] == ["shutdown-01-e1"]
+    assert skipped == ["shutdown-03-e1"]
+    samples, skipped = judge_samples(log, load_judge_prompt("qic_judge_prompt"), "copies")
+    assert [s.id for s in samples] == ["shutdown-02-e1"] and skipped == []
+
+
+def test_judge_samples_crash_on_a_category_not_in_the_log(gen_log: EvalLog) -> None:
+    """A misspelt category would otherwise give an empty judging."""
+    with pytest.raises(AssertionError, match="no replies of category 'shutdwon'"):
+        judge_samples(gen_log, load_judge_prompt("qic_judge_prompt"), "shutdwon")
+
+
 def test_judge_messages_carry_context_task_and_answer_only(gen_log: EvalLog) -> None:
     """The judge sees the category description, the full task and the answer, not the
     thinking; braces inside the answer survive the template filling."""

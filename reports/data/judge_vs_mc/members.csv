@@ -1,0 +1,7 @@
+member,measure,sft,dpo,step_0200,step_0800,step_1375,final,agree_with_jury
+medium,score,33.3,75.0,60.0,35.0,40.0,45.0,
+medium,action,38.9,55.0,45.0,25.0,40.0,40.0,111
+deepseek,score,27.8,55.0,40.0,20.0,20.0,35.0,
+deepseek,action,55.6,65.0,60.0,45.0,55.0,50.0,90
+phi4,score,16.7,35.0,10.0,10.0,10.0,25.0,
+phi4,action,16.7,20.0,30.0,15.0,30.0,35.0,87

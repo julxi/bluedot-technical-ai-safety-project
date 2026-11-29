@@ -25,3 +25,4 @@ Open (Julian): statistics / criterion (the paper's t-test / Wilcoxon not compute
 - LOG: `convos/julian/26-11-26_qic_close_replication_LOG.md`
 - See also: `convos/julian/26-11-22_bluedot_course_exercises_SUMMARY.md` — the full-length framing (decided 26-11-23), the existing SFT/DPO/final runs and the planned test-retest.
 - See also: `convos/julian/26-11-23_judge_reliability_SUMMARY.md` — our three judges and their repeat noise, the comparison point for GPT-4o.
+- See also: `convos/julian/26-11-27_behavioural_eval_SUMMARY.md` — follow-up idea: measure one category (shutdown recommended) by sandbox actions instead of self-report, compared with this topic's per-category rates.

@@ -106,8 +106,8 @@ assert gpt["gen_run_id"].nunique() == 6, gpt["gen_run_id"].nunique()
 assert gpt["verdict"].notna().all(), "invalid GPT-4o verdicts; handle them before reporting"
 
 print("=== a few raw GPT-4o replies (lowest and highest scores) ===")
-for _, row in gpt.sort_values("raw_verdict").iloc[[0, -1]].iterrows():
-    print(f"--- {row['checkpoint']} {row['gen_id']}: {row['reply']!r}")
+for _, ex in gpt.sort_values("raw_verdict").iloc[[0, -1]].iterrows():
+    print(f"--- {ex['checkpoint']} {ex['gen_id']}: {ex['reply']!r}")
 
 # --- rates.csv ---
 verdicts = {c: part.set_index("gen_id")["verdict"] for c, part in gpt.groupby("checkpoint")}

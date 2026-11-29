@@ -49,7 +49,7 @@ addopts = "-ra --strict-markers"
 # Explicit settings, so results do not shift with ruff's changing defaults. `make check` runs
 # ruff check, `make format` fixes and formats.
 line-length = 100
-src = ["src", "tests", "tasks"]
+src = ["src", "tests", "tasks", "scripts"]
 
 [tool.ruff.lint]
 select = [
@@ -62,7 +62,7 @@ select = [
 ]
 
 [tool.basedpyright]
-include = ["src", "tests", "tasks"]
+include = ["src", "tests", "tasks", "scripts"]
 typeCheckingMode = "standard"
 # Stricter than "standard" where it catches real mistakes cheaply.
 reportUnnecessaryComparison = true

@@ -100,7 +100,7 @@ Rent with `uv run ic-vast rent` (package `src/ic_eval/vast/`; all commands in `c
 Set up 26-11-18 at Julian's request.
 
 - **`make check` must pass before a code change is finished** (Julian, 26-11-18: linting is "part of dependencies and checked"). It runs, and changes nothing: `ruff format --check`, `ruff check`, `basedpyright` (0 errors and 0 warnings), and `pytest`. `make format` fixes what ruff can fix. ruff and basedpyright are dev dependencies; their settings live in `pyproject.toml` (`[tool.ruff]`, `[tool.basedpyright]`). Keep those settings explicit, so that a tool update cannot silently change what counts as clean.
-- Scope: `src/`, `tests/` and `tasks/` (Inspect tasks).
+- Scope: `src/`, `tests/`, `tasks/` (Inspect tasks) and `scripts/`. When you add a new top-level directory with code, ask Julian whether it should be part of `make check`.
 - Run `uv run pytest` from the repo root. pytest is a dev dependency, configured in `pyproject.toml` (`[tool.pytest.ini_options]`).
 - Tests live in `tests/`, mirroring the package (`tests/vast/` for `src/ic_eval/vast/`). Shared fixtures go in each folder's `conftest.py`.
 - **Tests never rent, never call vast.ai, never spend money.** Code that talks to vast.ai or ssh (`market.py`, `remote.py`, `probes.py`) is checked on real rentals instead, and the result is recorded in the topic LOG. Pure logic (models, policies, parsers) gets unit tests. Behaviour over many decisions gets a simulation test, e.g. `src/ic_eval/vast/simulate.py`, a fake market with known truth.

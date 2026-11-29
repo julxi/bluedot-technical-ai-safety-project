@@ -32,19 +32,21 @@ def fit_lc(X: np.ndarray, g: np.ndarray, iters: int = 2000):
     Returns prevalence per checkpoint, sensitivity and specificity per judge, posterior, and
     the model probability of each row's response pattern."""
     post = (X.mean(axis=1) > 0.5).astype(float) * 0.9 + 0.05
-    for _ in range(iters):
+    assert iters >= 1, iters
+    for i in range(iters):
         prev = np.array([post[g == k].mean() for k in range(3)])
         se = (post[:, None] * X).sum(0) / post.sum()
         sp = ((1 - post)[:, None] * (1 - X)).sum(0) / (1 - post).sum()
         l1 = prev[g] * np.prod(np.where(X == 1, se, 1 - se), axis=1)
         l0 = (1 - prev[g]) * np.prod(np.where(X == 1, 1 - sp, sp), axis=1)
         new = l1 / (l1 + l0)
-        if np.max(np.abs(new - post)) < 1e-10:
-            post = new
-            break
+        converged = np.max(np.abs(new - post)) < 1e-10
         post = new
-    assert np.all(se + sp > 1), "label switching: a judge worse than chance"
-    return prev, se, sp, post, l1 + l0
+        # Stop on convergence or after the last iteration (unconverged fits are returned as is).
+        if converged or i == iters - 1:
+            assert np.all(se + sp > 1), "label switching: a judge worse than chance"
+            return prev, se, sp, post, l1 + l0
+    raise AssertionError("unreachable: the loop returns on its last iteration")
 
 
 def g2(X, g, loglik_cells):
@@ -53,7 +55,9 @@ def g2(X, g, loglik_cells):
     counts = obs.value_counts().to_dict()
     n_g = obs["g"].value_counts().to_dict()
     total = 0.0
-    for (gk, pat), c in counts.items():
+    for key, c in counts.items():
+        assert isinstance(key, tuple), key
+        gk, pat = key
         # expected probability of this pattern in this checkpoint under the model
         row = np.where((g == gk) & np.all(X.astype(int) == np.array(pat), axis=1))[0][0]
         p_model = loglik_cells[row]
