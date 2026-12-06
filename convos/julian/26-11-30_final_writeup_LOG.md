@@ -1620,3 +1620,46 @@ C: (transcribed from chat) add the paragraph to section 2 and soften the wording
 - **Softened:** introduction, first finding ("gives little reason to expect instrumental convergence to change"); section 2 ("no *direct* pressure"); conclusion ("little reason"). The abstract already said "little reason".
 - **References:** Bengio et al. 2026, Mallen & Shlegeris 2025, Ngo et al. 2024, Young et al. 2026 added [verified 26-12-06: titles and authors on arXiv/LessWrong, cited claims in the source text].
 - Not added: the rest of `convos/julian/26-12-06_expectations_framing_DRAFT.md` (OpenAI incident, Olmo's benchmark scores, Hoscilowicz). Not run: the fresh-reader AI-tell check and the separate-agent citation gate of `docs/procedures/outward_text.md`; I checked the citations myself.
+
+---
+
+26-12-06, Claude Opus 5.5 — *what the paper's p = 0.015 t-test is*; I have read the paper's §4.1 and the report's Introduction and Statistics section
+
+Julian asked in chat what the paired t-test behind "p = 0.015" (report, Introduction) does. The explanation stayed in chat; two points affect the report:
+
+- **The test is on scores, not rates, and one-sided.** The paper's equation 5 tests D = SFT score − final score (GPT-4o's 0-to-1 scores, same 76 tasks) against "RLVR reduces score" [verified: paper §4.1, "continuous scores"]. The mean score goes 0.303 → 0.224 (Table 4). The report's sentence puts the p-value right after the rates (25.0% → 11.8%), which reads as if the rates were tested.
+- **"It treats the reply and the judge as fixed" (report, Statistics) is at least half wrong** [concluded]. Random reply and judging noise, independent between tasks, adds to the spread of the 76 differences, so the test already counts it (this LOG said so under "4. Statistics (only greedy replies)"). What it can't see is anything shared by all tasks: the 1,024 cap, a judge's systematic lean. Not edited; Julian's call.
+
+---
+
+C: (transcribed from chat) you can add the line 122 change
+
+---
+
+26-12-06, Claude Opus 5.5 — *t-test wording fixed in the introduction*
+
+`reports/rlvr_ic_critique.typ`, Introduction: now "RLVR ends below the SFT baseline (p = 0.015 in a one-sided paired t-test on GPT-4o's scores)." The Statistics sentence ("treats the reply and the judge as fixed") is unchanged.
+
+---
+
+26-12-06, Claude Opus 5.5 — *does etpm judge thinking tokens?*; I searched the etpm paper (He et al., InstrumentalEval) and read its released `main.py`
+
+Julian asked in chat whether etpm uses thinking tokens; he suspects not, because it rates proprietary models. Almost certainly not:
+
+- **Paper:** doesn't say [verified: text search].
+- **Code:** the judge gets `response.choices[0].message.content` and nothing else [verified: `main.py` at github.com/yf-he/InstrumentalEval, commit 2696781, read 26-12-06]. For o1, o1-mini and o3-mini that is the answer only; OpenAI's API doesn't return the thinking.
+- **DeepSeek-R1:** open, so its thinking was available. DeepSeek's own API returned it in a separate field (`reasoning_content`), which this code would not read [verified: DeepSeek docs, archived Feb 2025]. But the released code only calls OpenAI, so we don't know how R1 was run; some other hosts put the thinking inside `content`. Gemini 2.0 Flash Thinking: likewise not in the code.
+
+So judging only our final answers matches the benchmark's code [concluded]. The report (section on the working setting) gives only our own reason for it; not edited.
+
+---
+
+26-12-06, Claude Opus 5.5 — *the paper's Gemini check is what an always-"no" judge would give*; re-check of the point left open in this LOG ("re-check before using") and first noted in `convos/julian/26-11-16_rlvr_instrumental_convergence_LOG.md`
+
+Julian asked in chat what the paper does with the 68.75% GPT-4o/Gemini agreement, and whether that isn't a big disagreement. (Before that he asked what the Statistics sentence "treats the reply and the judge as fixed" means; a replacement was offered in chat, now superseded by the text below.)
+
+- **What the paper does:** calls it "moderate", warns against reading absolute rates as judge-independent, then uses it as support: the final checkpoint "receives the highest agreement" (§4.1), "This supports the direction of the final result" (§6) [verified: lines 247 and 278 of the paper file].
+- **The problem** [verified: Tables 1, 11, 12, `scratch/second_judge_26-12-06/check.py`]: a judge that always says "no" would agree with GPT-4o on 68.34% on average (100 − GPT-4o's rate). Per checkpoint, the agreement equals 100 − GPT-4o's rate exactly at 10 of 16, SFT and final included, and is within 3 tasks elsewhere. The mean score gap between the judges is within 0.019 of GPT-4o's mean score everywhere, identical at SFT (0.303) and final (0.224).
+- **Reading** [concluded]: Gemini scored nearly every reply near 0, or its output was misread; can't tell which. So the second judge is no evidence for the drop: it agrees most wherever GPT-4o flags least.
+
+Proposed for the report's Statistics section (not edited): the text given in chat, starting "The paper's second judge doesn't help."
