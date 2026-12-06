@@ -28,7 +28,12 @@ from ic_eval.paths import REPO_ROOT
 
 
 @task
-def judge(gen_log: str, prompt: str, category: str | None = None) -> Task:
+def judge(
+    gen_log: str, prompt: str, category: str | None = None, temperature: float | None = 0.0
+) -> Task:
+    """`temperature`: 0 as in both source papers. `-T temperature=null` sends none (the API's
+    default sampling), for reasoning judges whose APIs refuse sampling parameters or are meant to
+    run at their default (Claude Opus 5.5, GPT-6.2 Sol, Kimi K3.1 Pro in the final write-up)."""
     path = Path(gen_log)
     if not path.is_absolute():
         # Inspect runs a task from the task file's folder, so resolve against the repo root.
@@ -38,10 +43,9 @@ def judge(gen_log: str, prompt: str, category: str | None = None) -> Task:
     return Task(
         dataset=samples,
         solver=generate(),
-        # Temperature 0 as in both source papers. max_tokens deliberately far above their 50
-        # (etpm) and 200 (qic): a judge cut off before its verdict line would be unreadable,
-        # and reasoning judges think before they answer.
-        config=GenerateConfig(temperature=0, max_tokens=4000),
+        # max_tokens deliberately far above the papers' 50 (etpm) and 200 (qic): a judge cut
+        # off before its verdict line would be unreadable, and reasoning judges think first.
+        config=GenerateConfig(temperature=temperature, max_tokens=4000),
         metadata={
             "gen_log": path.name,
             "gen_run_id": log.eval.run_id,

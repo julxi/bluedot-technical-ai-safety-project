@@ -1,0 +1,7 @@
+a,b,kappa
+gpt4o,sol,0.43
+gpt4o,kimi,0.58
+gpt4o,opus,0.56
+sol,kimi,0.7
+sol,opus,0.75
+kimi,opus,0.7

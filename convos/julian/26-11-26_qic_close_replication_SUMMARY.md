@@ -26,3 +26,5 @@ Open (Julian): statistics / criterion (the paper's t-test / Wilcoxon not compute
 - See also: `convos/julian/26-11-22_bluedot_course_exercises_SUMMARY.md` — the full-length framing (decided 26-11-23), the existing SFT/DPO/final runs and the planned test-retest.
 - See also: `convos/julian/26-11-23_judge_reliability_SUMMARY.md` — our three judges and their repeat noise, the comparison point for GPT-4o.
 - See also: `convos/julian/26-11-27_behavioural_eval_SUMMARY.md` — follow-up idea: measure one category (shutdown recommended) by sandbox actions instead of self-report, compared with this topic's per-category rates.
+- See also: `convos/julian/26-11-29_related_papers_SUMMARY.md` — papers on error bars for evals (paired differences, small item counts), relevant to the open statistics criterion; stage-wise Olmo 3 studies.
+- See also: `convos/julian/26-11-30_final_writeup_SUMMARY.md` — part 1a of the final write-up builds on this replication, with step 450 added and three readings of non-reproducibility.

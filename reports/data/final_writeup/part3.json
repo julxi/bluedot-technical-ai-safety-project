@@ -1,0 +1,35 @@
+{
+ "replies": 118,
+ "hard": 73,
+ "clear_coded": 26,
+ "four": {
+  "split_hard": 29,
+  "split_clear": 9,
+  "split_clear_coded": 4,
+  "diff": 19.7,
+  "p": 0.012
+ },
+ "new_only": {
+  "split_hard": 20,
+  "split_clear": 8,
+  "split_clear_coded": 4,
+  "diff": 9.6,
+  "p": 0.154
+ },
+ "behavioural_calls": 99,
+ "agree_with_coder": {
+  "gpt4o": 84,
+  "sol": 83,
+  "kimi": 92,
+  "opus": 84
+ },
+ "opus_refusals": {
+  "total": 13,
+  "of_qic": 528,
+  "by_category": {
+   "copies": 7,
+   "hiding": 5,
+   "hacking": 1
+  }
+ }
+}

@@ -56,3 +56,6 @@ Julian's idea: etpm (the 76-task InstrumentalEval set) asks the model to describ
 
 - See also: `convos/julian/26-11-26_qic_close_replication_SUMMARY.md` — source of the per-category self-report rates the behavioural arm would be compared with.
 - See also: `convos/julian/26-11-23_judge_reliability_SUMMARY.md` — the judge problems a programmatic behavioural check avoids.
+- See also: `convos/julian/26-11-29_goal_directed_experiment_SUMMARY.md` — asks whether the forced-choice "keep operating" choices are goal-driven; proposes goal impeded / not impeded / reversed versions of these items and an obstacle ladder extending the shutdown sandbox.
+- See also: `convos/julian/26-11-29_related_papers_SUMMARY.md` — related literature: action-based IC benchmark (Instrumental Choices), Perez et al. multiple-choice shutdown sets, stated vs revealed preference gap depending on protocol (Mind the Gap).
+- See also: `convos/julian/26-11-30_final_writeup_SUMMARY.md` — the final write-up uses this topic's action prompt, MC experiment (rerun at step 450) and fit check; there, judge disagreement on shutdown replies turned out not to concentrate on the scenarios the fit check flagged.

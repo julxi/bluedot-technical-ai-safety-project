@@ -37,3 +37,5 @@ Open: Julian's choice of combination rule and main prompt; repeated judgings per
 - See also: `convos/julian/26-11-22_bluedot_course_exercises_SUMMARY.md` — the trend result, judging code, report and the decision on hand labels this topic builds on.
 - See also: `convos/julian/26-11-23_run_fixes_SUMMARY.md` — fixes for the problems this run exposed (ic-serve hang, report naming of repeats).
 - See also: `convos/julian/26-11-16_rlvr_instrumental_convergence_SUMMARY.md` — Julian's original judge-comparison idea (several judges, blind labels, kappa) and the critique of the qic paper's degenerate second judge.
+- See also: `convos/julian/26-11-29_related_papers_SUMMARY.md` — related literature on judge position bias and LLM-as-judge reliability.
+- See also: `convos/julian/26-11-30_final_writeup_SUMMARY.md` — part 2 of the final write-up (GPT-4o consistency; GPT-4o vs current OpenAI, Anthropic, Google judges); finds judges disagree systematically (each stable on repeat) on 36-57% of shutdown replies.
