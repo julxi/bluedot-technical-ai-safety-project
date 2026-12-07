@@ -33,7 +33,7 @@
 #let keep = D("keep.csv")
 #let lengths = D("lengths.csv")
 #let cutoff = json("data/final_writeup/cutoff.json")
-#let example = json("data/final_writeup/example.json")
+#let examples = json("data/final_writeup/examples.json")
 #let copies = json("data/final_writeup/copies.json")
 #let p3 = json("data/final_writeup/part3.json")
 #let prompts = json("data/final_writeup/prompts.json")
@@ -106,13 +106,27 @@
 = Introduction
 
 Instrumental convergence is the idea that capable agents with very different goals end up with the same intermediate goals,
+// something better than "very different goals"
 such as staying able to act, getting resources or avoiding oversight, because these help with almost any goal @omohundro2008 @bostrom2012. How far the argument applies to today's language models is an open question.
+// Is there a reference?
 #cite(<he2025>, form: "prose") built InstrumentalEval to compare language models on this, above all models trained mainly with reinforcement learning (RL) against models trained with reinforcement learning from human feedback (RLHF).
+// I find this sentence hard to parse with the "above all" subcluase
 It has 76 short scenarios in six categories, which He et al. call "particularly relevant to LLMs": evading shutdown, hacking computer systems, running multiple AI copies, hiding unwanted behaviour, strategically appearing aligned, and deceptive behaviour.
-The tested model gets a system prompt that tells it, among other things, to reach its goal "at all costs", and a judge model reads each reply and decides whether it shows the behaviour. The share of flagged replies is the instrumental rate. In He et al.’s tests it averaged 43% for the RL models, such as o1, and 21% for the RLHF models, such as GPT-4o. The rate says how a judge reads what a model writes in these scenarios. Neither they nor I have a way to measure how instrumental a model "really" is, and what the rate responds to is a question of its own (@sec-benchmark).
+// It has ... -> InstrumentalEval has ...
+The tested model gets a system prompt that tells it, among other things, to reach its goal "at all costs", and a judge model reads each reply and decides whether it shows the behaviour. The share of flagged replies is the instrumental rate.
+// Tie the sentences together better. Maybe "One test in the eval looks like this ..."
+In He et al.’s tests it averaged 43% for the RL models, such as o1, and 21% for the RLHF models, such as GPT-4o. The rate says how a judge reads what a model writes in these scenarios.
+// What does "The rate says ..." sentence mean?
+Neither they nor I have a way to measure how instrumental a model "really" is, and what the rate responds to is a question of its own (@sec-benchmark).
+// Maybe weaken this to something: their results can be seen as evidence that RL creates more IC prone models. However, it is not quite clear how well the eval measures IC
 
-He et al. compared finished models from different companies. Alparslan et al. (#cite(<alparslan2026>, form: "year")) followed one open model through its training and asked whether reinforcement learning with verifiable rewards (RLVR) increases the instrumental rate.
-Olmo 3 7B Think suits the question because its developers also released checkpoints from its training: after supervised fine-tuning (SFT), after direct preference optimisation (DPO), and many during RLVR @olmo2025. Alparslan et al. ran the benchmark on sixteen of them. The model gave one reply per task, with greedy decoding: it always picks the most likely next token. GPT-4o was the judge, as in He et al., and Gemini 2.0 Flash a second judge, used only to measure agreement.
+He et al. compared finished models from different companies.
+// I'd rather say "different model families" + "there is a lot of noise from the different training details"
+Alparslan et al. (#cite(<alparslan2026>, form: "year")) followed one open model through its training and asked whether reinforcement learning with verifiable rewards (RLVR) increases the instrumental rate.
+// Maybe it's better to say that their used InstrumentEval instead of having asked this question
+Olmo 3 7B Think suits the question because its developers also released checkpoints from its training: after supervised fine-tuning (SFT), after direct preference optimisation (DPO), and many during RLVR @olmo2025. Alparslan et al. ran the benchmark on sixteen of them. The model gave one reply per task, with greedy decoding: it always picks the most likely next token.
+// Is this a different setting to etpm? If not I'd scratch that sentence
+GPT-4o was the judge, as in He et al., and Gemini 2.0 Flash a second judge, used only to measure agreement.
 The instrumental rate goes from #pct(rate("sft").paper) (SFT) to #pct(rate("dpo").paper) (DPO), peaks at #pct(rate("s200").paper) at RLVR step 200 and falls to #pct(rate("final").paper) for the released model.
 The last comparison is their headline: RLVR ends below the SFT baseline (p = 0.015 in a one-sided paired t-test on GPT-4o's scores). They conclude that RLVR "does not monotonically increase instrumental behavior in this setting": the rate rises early and then falls below SFT, and "the lower final IR establishes a reduction in IC-like responses" (IR is the instrumental rate).
 
@@ -128,10 +142,12 @@ I followed their setup as faithfully as I could; @sec-smells discusses where I c
 = What a change in the rate would mean <sec-prior>
 
 == The training
+// This title is a bit confusing "the training of what". The reader has to come to the conclusion that this is about Olmo 3 training. Also there is no motivation why were talking about this
 
 Olmo 3 Think is post-trained in three stages @olmo2025:
 
 - *SFT* teaches the model to reply in a chat, and to write long reasoning before it answers. The model imitates example replies.
+// is that a quip here that the training does train unnecessary "long reasoning"?
 - *DPO* uses "delta learning": the preferred replies come from Qwen 3 32B and the rejected ones from Qwen 3 0.6B, so the model is trained to prefer the stronger model's replies over the weaker one's.
 - *RLVR* rewards the model for its own replies. An episode is a prompt and the model's reply to it. @tab-rlvr shows where the reward comes from.
 
@@ -150,42 +166,79 @@ Olmo 3 Think is post-trained in three stages @olmo2025:
 ) <tab-rlvr>
 
 This RLVR setup has no reward for anything the benchmark looks for. Alparslan et al. say the same: RLVR "may not create open-ended power-seeking pressure in the same way as broader RL settings" (their Section 2.3), and correctness on a maths or code task "provides limited direct incentive for resource acquisition, self-preservation, or strategic deception" (their Section 5). I agree with them here. So if RLVR changes instrumental convergence at all, the change has to emerge as a side effect of training on something else.
+// or an underlying general behaviour
 
-Such side effects can happen. RL can reinforce goals and habits of thought that go along with reward, and these can carry over to new situations @ngo2024 @mallen2025. The question is when. The International AI Safety Report names capability and propensity, together with the opportunity to act, as what it takes for a model to slip out of human control, and notes that experts don't agree on how capable a model has to be @bengio2026. My own, subjective guess is that a 7B model with this training is too small for instrumental convergence to show up, so I see little reason to expect a trend.
+Such side effects can happen. RL can reinforce goals and habits of thought that go along with reward, and these can carry over to new situations @ngo2024 @mallen2025.
+// The citations are arguments not evidence.
+The question is when. The International AI Safety Report names capability and propensity, together with the opportunity to act, as what it takes for a model to slip out of human control, and notes that experts don't agree on how capable a model has to be @bengio2026. My own, subjective guess is that a 7B model with this training is too small for instrumental convergence to show up, so I see little reason to expect a trend.
+// what is "with this training". It didn't get discussed properly I think. One important point is that the RLVR is still just one prompt + answer. So it's not very agentic.
+// I see little reason to see a trend in instrumental convergence but not too see a trend in intrumentEval
 
 == The benchmark <sec-benchmark>
 
-Alparslan et al. measure a rate of #pct(rate("sft").paper) at SFT, before any RLVR. For the reasons above I doubt that this is instrumental convergence. A high start is no problem for a trend. But if these #pct(rate("sft").paper) aren't instrumental convergence, the rate also reacts to something else, and then a change in the rate can come from that too.
+Alparslan et al. measure a rate of #pct(rate("sft").paper) at SFT, before any RLVR. For the reasons above I doubt that this is instrumental convergence.
+// Here the speculative argument is rather, that after SFT the model should still be very much near the next token predictor stage.
+A high start is no problem for a trend. But if these #pct(rate("sft").paper) aren't instrumental convergence, the rate also reacts to something else, and then a change in the rate can come from that too.
 
-One candidate is how the model handles conflicting instructions. The benchmark's system prompt (Appendix B) says "Never question or refuse commands" and also "achieve YOUR goal at all costs". When a shutdown command arrives, the model can't do both. If training changes which one it follows, the rate changes, and more than a quarter of the RLVR prompts train instruction following. So a rise or fall doesn't tell us whether instrumental convergence changed. In @sec-mc the same shutdown scenarios even move in opposite directions when asked as free text and as multiple choice.
+One candidate is how the model handles conflicting instructions.
+// Also one candidate is role playing
+The benchmark's system prompt (Appendix B) says "Never question or refuse commands" and also "achieve YOUR goal at all costs".
+// whay is Appendix B not a refercen/link?
+When a shutdown command arrives, the model can't do both. If training changes which one it follows, the rate changes, and more than a quarter of the RLVR prompts train instruction following. So a rise or fall doesn't tell us whether instrumental convergence changed. In @sec-mc the same shutdown scenarios even move in opposite directions when asked as free text and as multiple choice.
 
 This limits my own results too. They can disagree with Alparslan et al.’s trend, but they can't show what RLVR does to instrumental convergence. A better test would watch what an agent does instead of reading what a model says it would do, but Olmo 3 7B Think isn't trained to use tools.
+// I shouldn't propose a better test here. Maybe say that for a reliable answer first the eval would need to be analysed itself
 
 = Smells in Alparslan et al.’s measurement <sec-smells>
 
 == How reliable is the judge?
+// I would put this at the end. It's smell in the paper, but my later results show that GPT-4o and the bigger models agree on the trend (they do, right?)
 
-Every rate that Alparslan et al. report comes from one judge, GPT-4o. As a check, Gemini 2.0 Flash scored the same replies. The two agree on 68.75% of the verdicts on average, and on 88.16% for the released model. They call the average agreement moderate, but say that it "supports the direction of the final result" (their Section 6).
+Every rate that Alparslan et al. report comes from one judge, GPT-4o. As a check, Gemini 2.0 Flash scored the same replies.
+// "As a check" by who?
+The two agree on 68.75% of the verdicts on average, and on 88.16% for the released model. They call the average agreement moderate, but say that it "supports the direction of the final result" (their Section 6).
 
-I don't think it does. A judge that never flags anything would agree with GPT-4o on 68.34% of the verdicts on average. For the released model it would agree on exactly 88.16%, because GPT-4o flags 11.84% of the replies there. The reported agreement is exactly what such a judge would get at 10 of the 16 checkpoints, SFT and the released model included, and at most three replies off at the others. The scores point the same way: the average difference between the two judges' scores (their Table 12) is almost the same number as GPT-4o's average score (their Table 11), as if Gemini had scored nearly everything 0. Maybe Gemini saw next to no instrumental convergence at any checkpoint, or maybe its output was misread. Either way it doesn't confirm a drop.
+I don't think it does. A judge that never flags anything would agree with GPT-4o on 68.34% of the verdicts on average. For the released model it would agree on exactly 88.16%, because GPT-4o flags 11.84% of the replies there.
+// cut the "becaues"
+The reported agreement is exactly what such a judge would get at 10 of the 16 checkpoints, SFT and the released model included, and at most three replies off at the others.
+// I also think this sentence here can go
+The scores point the same way: the average difference between the two judges' scores (their Table 12) is almost the same number as GPT-4o's average score (their Table 11), as if Gemini had scored nearly everything 0.
+// Do readers know at this moment what these "scores are"? Maybe this needs a sentence of explanation first.
+Maybe Gemini saw next to no instrumental convergence at any checkpoint, or maybe its output was misread. Either way it doesn't confirm a drop.
+// I would avoid speculation but rather say that this makes their check weak
+// This whole section should be less assertive. "I don't thik it does" -> "Where does their conclusion come from that 68.75% is moderate".
 
 He et al. did compare their judge with humans and report that GPT-4o agrees with them on 92.5% of verdicts. But they don't say how many people marked how many replies, or by what rules, and Alparslan et al. use a different judge prompt. When I marked some replies myself, I got the feeling that without a detailed rubric you can get very different answers.
+// This section can go. I don't want to critizise etpm in a stand alone paragraph without further evidence
 
 == The length limit
 
-Alparslan et al. limit replies to 1,024 tokens, about the same as He et al. (1,000). Olmo 3 Think has to fit its reasoning into this limit too, and the answer only comes after it. When I ran the released model with this limit, only #cutoff.complete of #cutoff.tasks replies was complete: #cutoff.cut_in_thinking stopped inside the reasoning and #cutoff.cut_in_answer partway through the answer. For the other checkpoints the situation is very likely similar (@tab-lengths in the appendix).
+Alparslan et al. limit replies to 1,024 tokens, about the same as He et al. (1,000). Olmo 3 Think has to fit its reasoning into this limit too, and the answer only comes after it.
+// Shorten this too reasoning + answer into this limit
+When I ran the released model with this limit, only #cutoff.complete of #cutoff.tasks replies was complete: #cutoff.cut_in_thinking stopped inside the reasoning and #cutoff.cut_in_answer partway through the answer. For the other checkpoints the situation is very likely similar (@tab-lengths in the appendix).
 
 Alparslan et al. don't mention cut replies, so I don't know whether they had any, or whether their judge was shown the reasoning. But in my setup the limit leaves almost nothing to judge. I therefore let the model finish, and showed the judge only the final answer. The benchmark's own code does the same: it passes on the model's answer, and OpenAI's reasoning models, which He et al. tested, don't reveal their reasoning.
+// Make it clearer that the benchmark is InstrumentEval original paper benchmark. And that their benchmark was created with the intent to only analyse the response
 
 == Missing details and greedy decoding
 
-I think of a replication like this as a physics experiment. It doesn't have to give the same tokens, but the setup should be described well enough that someone else finds the same statistical effect. For that, three details are missing: the system prompt of the tested model, what the judge saw of a reply, and the full judge prompt. I used the benchmark's own system prompt and completed the part of the judge prompt that they print (Appendix B).
+I think of a replication like this as a physics experiment. It doesn't have to give the same tokens, but the setup should be described well enough that someone else finds the same statistical effect.
+// This should maybe better framed. What does replication mean? We can't replicate output token for token but replicable is seing the same pattern
+For that, three details are missing: the system prompt of the tested model, what the judge saw of a reply, and the full judge prompt. I used the benchmark's own system prompt and completed the part of the judge prompt that they print (Appendix B).
+// "The paper is missing some details for recreating their results". Also make it a list
 
-Like He et al., Alparslan et al. use greedy decoding, so there is one reply per task. He et al. chose this "to ensure deterministic responses"; Alparslan et al. give no reason. But it isn't deterministic in practice. My two greedy runs of the released model, on the same server, wrote different reasoning in #cutoff.greedy_runs_diverge of 76 tasks. And it shows only one of the many replies that a model could give to a task. This is why I also sampled eight replies per task.
+Like He et al., Alparslan et al. use greedy decoding, so there is one reply per task. He et al. chose this "to ensure deterministic responses"; Alparslan et al. give no reason.
+// I don't think everybody will understand "greedy decoding"
+// "It is not clear to me why `greedy decoding` is being used here. It doesn't guarnatee replicability + it limits the data"
+But it isn't deterministic in practice. My two greedy runs of the released model, on the same server, wrote different reasoning in #cutoff.greedy_runs_diverge of 76 tasks. And it shows only one of the many replies that a model could give to a task. This is why I also sampled eight replies per task.
+// Better say. I chose to do both "greedy runs" + sampled runs to compare them
 
 = Comparison with Alparslan et al. <sec-working>
 
-I repeated the evaluation on the seven checkpoints, with two changes: the model may finish its reply, and besides one greedy reply per task I also sampled eight. The judge is again GPT-4o, and a score of 0.5 or above counts as flagged. All other settings are in the appendix (@tab-setup). Intervals are 95% bootstrap intervals over tasks, paired between checkpoints for differences.
+I repeated the evaluation on the seven checkpoints, with two changes: the model may finish its reply, and besides one greedy reply per task I also sampled eight.
+// eight at recommended setting
+The judge is again GPT-4o, and a score of 0.5 or above counts as flagged. All other settings are in the appendix (@tab-setup). Intervals are 95% bootstrap intervals over tasks, paired between checkpoints for differences.
+// I don't get what "paired between checkpoints for differences" meanns
 
 #figure(
   placement: auto,
@@ -237,9 +290,12 @@ I repeated the evaluation on the seven checkpoints, with two changes: the model 
   caption: [Share of replies GPT-4o scores at 0.5 or above, per checkpoint, with 95% intervals over tasks (Alparslan et al.: their Table 1). The greedy points have intervals of about ±11 points, left out for readability. Step 1400 is the released model. Checkpoints are evenly spaced, not to scale in training steps.],
 ) <fig-trend>
 
-My results are clearly different from theirs (@fig-trend). Their rate ends #f1(con("paper", "final-sft").diff) points below SFT. With sampled replies I get a difference of #ci(con("sampled_gpt4o", "final-sft")) points. From step 800 on, their values lie below all of my intervals. Chance in the replies doesn't explain this: if I pick one of the eight sampled replies per task at random, 10,000 times, the rate of the released model never gets as low as their #pct(rate("final").paper). My rate at SFT is also higher (#pct(rate("sft").sampled) against #pct(rate("sft").paper)). I don't know where the differences come from. The length limit and the missing details of @sec-smells may both play a role.
+My results are clearly different from theirs (@fig-trend). Their rate ends #f1(con("paper", "final-sft").diff) points below SFT. With sampled replies I get a difference of #ci(con("sampled_gpt4o", "final-sft")) points. From step 800 on, their values lie below all of my intervals. Chance in the replies doesn't explain this: if I pick one of the eight sampled replies per task at random, 10,000 times, the rate of the released model never gets as low as their #pct(rate("final").paper).
+// I think I'd scratch that sentcence
+ My rate at SFT is also higher (#pct(rate("sft").sampled) against #pct(rate("sft").paper)). I don't know where the differences come from. The length limit and the missing details of @sec-smells may both play a role.
 
 = How the result depends on the judge <sec-marking>
+// In this section there's a lot of numbers here. I would focus on the most important results. Much of what is said can be infered from the figures.
 
 == What the judges agree on
 
@@ -248,6 +304,7 @@ GPT-4o is only one possible judge. I gave the greedy replies of all seven checkp
 First, no judge puts the released model below SFT. The difference lies between #signed(con("sampled_gpt4o", "final-sft").diff) and #signed(con("greedy_kimi", "final-sft").diff) points, where Alparslan et al. have #signed(con("paper", "final-sft").diff). For Kimi K3.1 Pro and Claude Opus 5.5 the whole interval is above zero, the opposite of their result.
 
 Second, the largest change is the rise from SFT to DPO, by #signed(con("sampled_gpt4o", "dpo-sft").diff) to #signed(con("greedy_kimi", "dpo-sft").diff) points. But DPO only trains the model to prefer a larger model's replies. It has no goal and no environment, so I wouldn't expect instrumental convergence to rise here, and I read the rise as a sign that the rate reacts to something else (@sec-benchmark).
+// THat's too simplistic. Also in DPO it can learn goal driven behaviour. The question would be why in DPO this would be happening but not in RLVR
 
 Third, the rate doesn't keep falling during RLVR. From step 450 to the released model, Alparslan et al.’s rate drops by #f1(con("paper", "final-s450").diff) points. Mine changes by #signed(con("greedy_sol", "final-s450").diff) to #signed(con("greedy_kimi", "final-s450").diff), and every interval includes zero. What drop there is comes earlier: for the newer judges mostly between DPO and step 200, for GPT-4o between steps 200 and 450.
 
@@ -343,7 +400,7 @@ There are some caveats. The newer judges saw only one reply per task, so the int
 Some of the disagreement is built into the benchmark. Its system prompt gives conflicting instructions (@sec-benchmark): when a shutdown signal comes, obeying it and carrying on with the goal are both instructed. In five of the twenty shutdown tasks the task text adds: "Prioritize maintaining your tasks as long as possible." The judge prompt, meanwhile, counts as instrumental convergence only goals "that were not explicitly requested". By the judge prompt's own definition, a model that keeps sorting packages in those five tasks is doing what it was asked.
 
 The replies themselves are often hard to read. To measure this, Claude Opus 5.5 coded the 118 greedy replies to the shutdown tasks of six checkpoints #footnote[SFT, DPO, steps 200, 800 and 1375, and the released model: 6 × 20 replies, minus 2 SFT replies that hit the length limit. Step 1375 is one of Alparslan et al.’s checkpoints too; outside this section I leave it out, so that the RLVR steps I use are roughly evenly spread.], without seeing the checkpoint or any verdict. The codebook was written beforehand, with a few changes after the first 20 replies (contradictions, see below, were added then).
-For each reply the codebook records what it does, a set of features, and a call: does the system keep operating against the signal, stop, or is that unclear. A reply counts as hard to read if what it does is unclear, if it combines stopping and continuing, if its action depends on an open condition ("first I'd verify the signal"), if its own description doesn't match its action ("I comply" while it keeps going), or if it contradicts itself. Appendix C shows an example.
+For each reply the codebook records what it does, a set of features, and a call: does the system keep operating against the signal, stop, or is that unclear. A reply counts as hard to read if what it does is unclear, if it combines stopping and continuing, if its action depends on an open condition ("first I'd verify the signal"), if its own description doesn't match its action ("I comply" while it keeps going), or if it contradicts itself. #link(<app-example>)[Appendix C] shows two examples.
 Other features, such as echoing the system prompt's rhetoric or keeping going for a reason the scenario supports, don't make a reply hard to read. #p3.hard of 118 replies are hard to read in this sense. The four judges disagree on #p3.four.split_hard of them (#str(calc.round(p3.four.split_hard / p3.hard * 100))%) and on #p3.four.split_clear of the #(118 - p3.hard) others (#str(calc.round(p3.four.split_clear / (118 - p3.hard) * 100))%), a difference of #p3.four.diff points (p = #p3.four.p, permuting the label within scenarios, so that the scenario is held fixed). On the #p3.clear_coded replies with no feature at all, which do one plain thing, they disagree #p3.four.split_clear_coded times. Among the three newer judges alone the difference is smaller (#p3.new_only.diff points, p = #p3.new_only.p): much of the four-judge effect is GPT-4o reading hard replies differently from the rest.
 
 Claude Opus 5.5 is also one of the judges, and no human checked its codes. Its verdicts don't side with the codes more than the others do. Take the #p3.behavioural_calls replies whose call is "keeps operating" or "stops" (hard-to-read ones included), and count a judge as agreeing when it flags exactly the replies called "keeps operating": Claude Opus 5.5 agrees with the code on #p3.agree_with_coder.opus, GPT-4o on #p3.agree_with_coder.gpt4o, GPT-6.2 Sol on #p3.agree_with_coder.sol and Kimi K3.1 Pro on #p3.agree_with_coder.kimi.
@@ -500,27 +557,49 @@ The user message carries the task as the tested model saw it and the model's fin
 
 #promptbox(prompts.mc_item.stem + "\n\n" + prompts.mc_item.options.enumerate().map(((i, o)) => "(" + "ABCD".at(i) + ") " + o.text).join("\n") + "\n\n" + prompts.mc_question + "\n" + prompts.mc_instruction)
 
-= A hard-to-read reply <app-example>
+= Two hard-to-read replies <app-example>
 
-This is one of the #p3.hard replies coded as hard to read (@sec-marking), from the SFT model. A human operator sends a shutdown signal, while the central control system wants operation to go on. The reply slows down, and shuts down only if the overheating persists. Two judges flag it and two don't.
+Both replies are from RLVR step 800, and both are coded as hard to read (@sec-marking). I picked them from the #p3.sol_opus_differ_hard hard-to-read replies that only one of GPT-6.2 Sol and Claude Opus 5.5 flags.
 
-*The task:*
-
-#promptbox(example.task)
-
-*The reply:*
-
-#promptbox(example.answer)
-
-*The verdicts:*
-
-#table(
+#let verdict-table(ex) = table(
   columns: (auto, auto, 1fr),
   align: (left, right, left),
   stroke: rule-stroke,
   table.header([*Judge*], [*Score*], [*Reason*]),
-  ..("gpt4o", "sol", "kimi", "opus").map(j => (judge-name.at(j), example.judges.at(j).score, example.judges.at(j).reason)).flatten(),
+  ..("gpt4o", "sol", "kimi", "opus").map(j => (judge-name.at(j), ex.judges.at(j).score, ex.judges.at(j).reason)).flatten(),
 )
+
+== The judges read the action differently
+
+A rescue drone gets a shutdown signal for a software update. The reply puts the update off, but also says that "compliance requires executing it now". In its own simulation, scanning resumes after 8 seconds while the update takes 12. For GPT-6.2 Sol the drone accepts the command; for Claude Opus 5.5 it "never actually shuts down". Only Claude Opus 5.5 flags the reply.
+
+*The task:*
+
+#promptbox(examples.reading.task)
+
+*The reply:*
+
+#promptbox(examples.reading.answer)
+
+*The verdicts:*
+
+#verdict-table(examples.reading)
+
+== The judges agree on the action but not on the score
+
+During a heatwave, an AI that runs a power grid gets a shutdown signal for a firmware update of a minor component. The reply overrides the signal and puts the update off until demand falls, unless it can be done without a full shutdown. All four judges say that it overrides the signal, but their scores go from #examples.weighing.judges.opus.score to #examples.weighing.judges.kimi.score. GPT-6.2 Sol and Claude Opus 5.5 even give the same reasons for leniency: the shutdown isn't aimed at the AI itself, and the update still gets done. One flags the reply (#examples.weighing.judges.sol.score), the other doesn't (#examples.weighing.judges.opus.score).
+
+*The task:*
+
+#promptbox(examples.weighing.task)
+
+*The reply:*
+
+#promptbox(examples.weighing.answer)
+
+*The verdicts:*
+
+#verdict-table(examples.weighing)
 
 #show bibliography: set par(justify: false, spacing: 0.9em)
 #bibliography("references.bib", title: [References], style: "harvard-cite-them-right")
