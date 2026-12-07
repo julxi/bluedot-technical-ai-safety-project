@@ -1,6 +1,6 @@
 # SUMMARY: Final write-up (outline and missing experiments)
 
-**Last updated:** 26-12-06 (framing paragraph added to section 2 of the paper, see *Framing*; before that: steps 0-4 and the step-4 analysis done; panel dropped; step 1050 replaces 1375; write-up reframed around Julian's critique points; arXiv paper drafted in Typst and through the outward-text checks, see *Paper draft*; no more runs planned)
+**Last updated:** 26-12-06 (Julian commented the paper draft, reviewed in its own topic, see the See also list; before that: framing paragraph added to section 2 of the paper, see *Framing*; before that: steps 0-4 and the step-4 analysis done; panel dropped; step 1050 replaces 1375; write-up reframed around Julian's critique points; arXiv paper drafted in Typst and through the outward-text checks, see *Paper draft*; no more runs planned)
 
 **Outline** [decided: Julian's C: comments of 26-12-04, replacing his 26-11-30 outline]: the write-up is a **critique of the marking system** of arXiv 2610.31624 (InstrumentalEval free text judged by GPT-4o).
 1. Marking variants, (a) and (b) on all 76 tasks, (c) shutdown only:
@@ -69,6 +69,7 @@ Checkpoints [decided: Julian, transcribed 26-12-04, for more even spacing]: SFT,
 **Order** [agreed: Julian, transcribed 26-12-04: "start with the plan in the given order. After each step please report and we discuss"]: 0 `step_0450` in the serve config + the disagreement-vs-ambiguity analysis (no cost) → 1 GPT-4o action checks and qic variants on existing replies (≈ $3) → 2 one GPU rental ≈ 9 h, ≈ $4 → 3 GPT-4o on the new data (≈ $17) → 4 new judges → 5 write-up. Costs assumed, scaled from earlier project runs.
 
 - LOG: `convos/julian/26-11-30_final_writeup_LOG.md`
+- See also: `convos/julian/26-12-06_writeup_comments_SUMMARY.md` — Julian's comments on the paper draft, discussed one by one; edits to the report follow from there.
 - See also: `convos/julian/26-11-26_qic_close_replication_SUMMARY.md` — part 1a; its report gets a seventh checkpoint (450).
 - See also: `convos/julian/26-11-27_behavioural_eval_SUMMARY.md` — parts 1c and 3: action prompt, MC experiment and fit check, paired replies, GPT-4o consistency runs (part of 2a).
 - See also: `convos/julian/26-11-23_judge_reliability_SUMMARY.md` — part 2: the six older judges, the panel, the reliability framing.

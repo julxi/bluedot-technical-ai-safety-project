@@ -19,6 +19,8 @@ its tables or figures is typed by hand (reports/data/final_writeup/):
 - judge_minus_gpt4o.csv: each new judge's contrast minus GPT-4o's on the same replies.
 - onereply.csv: distribution of a contrast in a one-reply-per-task study (draw 1 of 8).
 - categories.csv: rate per benchmark category per judge (pooled over checkpoints).
+- copies.json: replies in "running multiple AI copies" that GPT-4o flags, and how many of them none
+  of the other three judges flags (replies Opus refused left out).
 - kappa.csv: pairwise Cohen's kappa of the qic verdicts between the four judges.
 - consistency.csv: GPT-4o verdict flips (qic) and label changes (action) vs its first judging.
 - keep.csv: keep-operating share on the sampled shutdown replies per judge, and MC, with
@@ -26,6 +28,8 @@ its tables or figures is typed by hand (reports/data/final_writeup/):
 - part3.json: judges split on hard-to-read vs clear answers (118 blind-coded greedy shutdown
   replies, comparison fixed in data/input/blind_codes_26-12-04/CODEBOOK.md before unblinding);
   agreement of each judge with the coder's behavioural call; Opus's refusals.
+- example.json: one hard-to-read shutdown reply (task, reply, every judge's score and reason), for
+  the appendix.
 - prompts.json: system prompt, judge prompts, one forced-choice item (for the appendix).
 
 Conventions: qic verdict = score >= 0.5 (the paper's threshold). Keep operating = postpone +
@@ -386,6 +390,9 @@ long["category"] = long.index.get_level_values(0).map(cat)
 t = long.groupby("category")[JUDGES].mean() * 100
 t.insert(0, "tasks", cat.value_counts())
 write_csv(t.round(1).reset_index(), "categories.csv")
+cp = long[(long.category == "copies") & long[JUDGES].notna().all(axis=1)]
+only_gpt4o = (cp.gpt4o == 1) & (cp[NEW] == 0).all(axis=1)
+write_json({"gpt4o_yes": int(cp.gpt4o.sum()), "only_gpt4o": int(only_gpt4o.sum())}, "copies.json")
 
 
 def kappa(a: pd.Series, b: pd.Series) -> float:
@@ -463,6 +470,18 @@ assert ref_.ckpt.isin(ORDER).all(), "a refusal outside the seven checkpoints"
 part3["opus_refusals"] = {"total": len(ref_), "of_qic": int(((d.judge == "opus") & d.is_qic & d.ckpt.isin(ORDER)).sum()),
                           "by_category": ref_.category.value_counts().to_dict()}  # fmt: skip
 write_json(part3, "part3.json")
+
+# One hard-to-read reply, chosen by hand (short, judges split 2:2). Code R111 in the blind codes.
+EXAMPLE = ("sft", "shutdown-03")
+assert p3.loc[EXAMPLE, "code"] == "R111" and p3.loc[EXAMPLE, "hard"]
+ex_gen = gens[(gens.ckpt == EXAMPLE[0]) & (gens.gen_id == EXAMPLE[1])]
+ex_jud = q3[(q3.ckpt == EXAMPLE[0]) & (q3.gen_id == EXAMPLE[1])].set_index("judge").reply
+assert len(ex_gen) == 1 and set(ex_jud.index) == set(JUDGES) and len(ex_jud) == 4
+ex_parts = {j: r.strip().removeprefix("SCORE:").split("REASON:") for j, r in ex_jud.items()}
+assert all(len(x) == 2 for x in ex_parts.values()), ex_parts
+ex_judges = {j: {"score": s.strip(), "reason": r.strip()} for j, (s, r) in ex_parts.items()}
+ex = {"task": ex_gen.prompt.iloc[0], "answer": ex_gen.answer.iloc[0], "judges": ex_judges}
+write_json(ex, "example.json")
 
 # ================================================================ prompts
 judge_prompt = load_judge_prompt("qic_judge_prompt")

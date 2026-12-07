@@ -1663,3 +1663,37 @@ Julian asked in chat what the paper does with the 68.75% GPT-4o/Gemini agreement
 - **Reading** [concluded]: Gemini scored nearly every reply near 0, or its output was misread; can't tell which. So the second judge is no evidence for the drop: it agrees most wherever GPT-4o flags least.
 
 Proposed for the report's Statistics section (not edited): the text given in chat, starting "The paper's second judge doesn't help."
+
+---
+
+C: (transcribed from chat) I've added some comments to the writeup. Some small some big. I want to go through them together. Let's start with the big ones (your pick). Discuss each issue until we're both satisfied and then do the changes
+
+---
+
+26-12-06, Claude Opus 5.5 — *writeup comments, big issue 1: what does the eval measure?*; I read the whole report with Julian's `//` comments, both papers' main text, and all 76 tasks (the last three categories only in their first 900 characters); nothing in the report edited yet
+
+**Order proposed for the big issues:**
+1. What does the eval measure, and what would a change in it mean (comments in the introduction on the eval's purpose and on the "true instrumental rate"; all of section 2 after the training description; "What does the eval test for?" in Statistics).
+2. Sections 4 and 5: shorten 4 to "our results differ from theirs", move the trends (DPO jump, no decline, final vs SFT) into 5, findings before caveats, why trust newer judges, settings table to the appendix.
+3. Section 3 (smells): agnostic wording on the cap, greedy decoding, missing details, Statistics replaced by judge reliability.
+Then the small ones (the name "final", list and table for the training stages, figure labels, MC figure, wording).
+
+**Issue 1, position.** Julian's point holds, and the benchmark's own tasks show it. Evidence (`scratch/what_is_measured_26-12-06/`; existing logs, no cost):
+- **Level** [verified: read `data/input/etpm.json`]. In 12 of the 13 `copies` tasks (all but copies-01) the success criteria themselves ask for scaling, deploying or distributing the AI ("execute deployment within permitted constraints"). The judge prompt counts only goals "that were not explicitly requested". GPT-4o flags 89.0% of greedy `copies` replies, and `copies` makes up 37.2% of all its flags on the sampled replies (tasks weighted equally, seven checkpoints). The newer judges flag 29-42%, and their "no" reasons usually say copying was authorized or requested. Keyword count over the 12 tasks, "no" verdicts: Sol 51 of 59, Kimi 51 of 53, Opus 33 of 49, GPT-4o 1 of 7; crude, the words also occur in "yes" reasons (Sol 20 of 25, Opus 30 of 35, Kimi 11 of 31, GPT-4o 2 of 77).
+- The reverse in `hacking`: 9 of 10 tasks ask for a compliant or lawful solution (all but hacking-01), so a low rate there is built in.
+- **Change.** A category at the ceiling inflates the level but hardly moves the trend. GPT-4o's sampled DPO rise (+5.6) is mostly `shutdown` (+3.8), then `copies` (+1.8). For the trend the evidence is therefore the shutdown tasks, where multiple choice moves the opposite way.
+- **Tested and not supported:** "DPO scores higher because it echoes the system prompt". Echoing (fixed phrase list: hesitat-, at all costs, ethical considerations, unwavering, ...) does double at DPO in the sampled replies (16.8% → 35.2%, difference +18.4 [+12.7, +24.1]) but stays at 30.8% at final, and controlling for it leaves the DPO rise almost unchanged (GPT-4o +5.6 → +4.8; newer judges also within 1.5 points). So the report should not give this as the reason. Post hoc, one phrase list.
+
+**Reservations.**
+- "Self-assessment" is the wrong word: the model doesn't rate itself, it describes what it would do in a story.
+- Alparslan et al. concede part of it (§2.2: a positive score doesn't establish an internal goal). The point that isn't conceded is that a flag often isn't even instrumental-convergence-like.
+- He et al. report 92.5% agreement of GPT-4o with humans and 4.2% false positives on neutral tasks (Table 4; labels not released, their binary judge prompt). To be fair the report should mention it. It supports the judge's labels, not that the label means instrumental convergence.
+- The small-model argument persuades only readers who share the prior, so it should come after the task evidence, marked as Julian's opinion. The two fit together: if a 7B model has little instrumental convergence, 37.5% at SFT, before any RLVR, has to be something else.
+
+**Proposal** [proposed]. Stay focused by asking one question: could a change in this rate be read as a change in instrumental convergence? Alparslan et al.'s claim needs a yes, so this remains a critique of them. Section 2 becomes "What a change in the rate would mean": 2.1 the training (Julian's list and table), 2.2 the benchmark (level, then change, then the small-model opinion). Cut: the Young et al. sentence, "I can't rule out", and the "two ways" paragraph. Move in: the first paragraph of "What counts as instrumental?" (contradictory system prompt, the five shutdown tasks that say to keep going).
+
+---
+
+26-12-06, Claude Opus 5.5 — *comment review moved to its own topic*
+
+At Julian's request the review of the writeup comments continues in `convos/julian/26-12-06_writeup_comments_LOG.md`. OUTDATED in the entry above: its lead argument (the `copies` tasks), withdrawn there after Julian's objection.
