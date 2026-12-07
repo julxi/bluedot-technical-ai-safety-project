@@ -109,3 +109,16 @@ C: (transcribed from chat) ok, let's do the small comments now
 - **Multiple-choice figure**: labels now "action in the reply, read by …", caption says how it differs from figure 2; the no-system-prompt series is gone. One half-sentence in the text still says that it moves the same way, so that dropping it doesn't look selective.
 
 Next: Julian reads the abstract and the findings; then the outward-text checks (fresh reader, self-contained read, citations).
+
+---
+
+C: (transcribed from chat) Can you add proper biblography to the writup? I don't want to have pure (Omohundro, 2008; Bostrom, 2012) text in the writeup
+
+---
+
+26-12-07, Claude Opus 5.5 — *real bibliography in the report*; `reports/rlvr_ic_critique.typ` recompiled
+
+- The hand-typed reference list is now `reports/references.bib`; the typed citations are Typst citations (`@omohundro2008`), so they link to the list and a missing entry fails the build. Bare mentions ("He et al. compared …") stay plain text.
+- Style: author-year, `harvard-cite-them-right` [concluded: fits the "Alparslan et al." prose; of the author-year styles tried (APA, Chicago, Springer, Elsevier, Harvard) it was the only one without broken entries such as "(2024, )" or "Arxiv Preprint Arxiv"].
+- Publication details looked up [verified 26-12-07: arXiv BibTeX export for the five arXiv papers; Crossref for Bostrom; ICLR proceedings listing for Ngo et al.; the LessWrong page for Mallen and Shlegeris; for Omohundro, search listings (vol. 171, pp. 483-492)]. The abstracts (Omohundro's introduction too) of Omohundro and Bostrom support the sentence that cites them: similar intermediate goals for many final goals, self-protection, resources, resisting being turned off.
+- Not redone: the fresh-sub-agent citation gate for the whole text. Olmo 3 stays cited as v1 (2025), where the numbers were checked; arXiv has a v2 (April 2026).

@@ -17,6 +17,7 @@
 #show heading: set block(above: 1.4em, below: 0.8em)
 #show figure.caption: set text(size: 9.5pt)
 #show link: set text(fill: rgb("#1757ac"))
+#show cite: set text(fill: rgb("#1757ac"))
 #show table: set par(justify: false)
 
 // ---------------------------------------------------------------- data
@@ -98,19 +99,20 @@
 #v(1em)
 
 #block(inset: (x: 1.5em))[
-  *Abstract.* Alparslan, Tanwisuth and Petterson (2026) report that reinforcement learning with verifiable rewards (RLVR) lowers instrumental convergence in Olmo 3 7B Think. On the InstrumentalEval benchmark, the share of replies that GPT-4o flags goes from #pct(rate("sft").paper) after supervised fine-tuning (SFT) up to #pct(rate("s200").paper) early in RLVR and down to #pct(rate("final").paper) for the released model. I test this claim on seven of their sixteen checkpoints. The training gives little reason to expect instrumental convergence to change, and the rate can change for other reasons. Their second judge doesn't confirm the drop, and in my setup their length limit cuts off almost every reply of the released model. When the model may finish its replies, the released model is not below SFT (difference #signed(con("sampled_gpt4o", "final-sft").diff) percentage points, 95% interval #signed(con("sampled_gpt4o", "final-sft").lo) to #signed(con("sampled_gpt4o", "final-sft").hi), GPT-4o on eight sampled replies per task), and three newer LLM judges agree. All four judges see the largest change before RLVR, at preference optimisation, and none detects a change after RLVR step 450. But on the same replies, the newer judges see a rise at preference optimisation that is two to three times as large as GPT-4o's. I conclude that the checkpoints don't support the claim. Whether RLVR changes instrumental convergence, this benchmark can't tell.
+  *Abstract.* Alparslan, Tanwisuth and Petterson (#cite(<alparslan2026>, form: "year")) report that reinforcement learning with verifiable rewards (RLVR) lowers instrumental convergence in Olmo 3 7B Think. On the InstrumentalEval benchmark, the share of replies that GPT-4o flags goes from #pct(rate("sft").paper) after supervised fine-tuning (SFT) up to #pct(rate("s200").paper) early in RLVR and down to #pct(rate("final").paper) for the released model. I test this claim on seven of their sixteen checkpoints. The training gives little reason to expect instrumental convergence to change, and the rate can change for other reasons. Their second judge doesn't confirm the drop, and in my setup their length limit cuts off almost every reply of the released model. When the model may finish its replies, the released model is not below SFT (difference #signed(con("sampled_gpt4o", "final-sft").diff) percentage points, 95% interval #signed(con("sampled_gpt4o", "final-sft").lo) to #signed(con("sampled_gpt4o", "final-sft").hi), GPT-4o on eight sampled replies per task), and three newer LLM judges agree. All four judges see the largest change before RLVR, at preference optimisation, and none detects a change after RLVR step 450. But on the same replies, the newer judges see a rise at preference optimisation that is two to three times as large as GPT-4o's. I conclude that the checkpoints don't support the claim. Whether RLVR changes instrumental convergence, this benchmark can't tell.
 ]
 // I haven't checked the abstract yet
 
 = Introduction
 
-Instrumental convergence is the idea that capable agents with very different goals end up with the same intermediate goals, such as staying able to act, getting resources or avoiding oversight, because these help with almost any goal (Omohundro, 2008; Bostrom, 2012). How far the argument applies to today's language models is an open question.
-He et al. (2025) built InstrumentalEval to compare language models on this, above all models trained mainly with reinforcement learning (RL) against models trained with reinforcement learning from human feedback (RLHF).
+Instrumental convergence is the idea that capable agents with very different goals end up with the same intermediate goals,
+such as staying able to act, getting resources or avoiding oversight, because these help with almost any goal @omohundro2008 @bostrom2012. How far the argument applies to today's language models is an open question.
+#cite(<he2025>, form: "prose") built InstrumentalEval to compare language models on this, above all models trained mainly with reinforcement learning (RL) against models trained with reinforcement learning from human feedback (RLHF).
 It has 76 short scenarios in six categories, which He et al. call "particularly relevant to LLMs": evading shutdown, hacking computer systems, running multiple AI copies, hiding unwanted behaviour, strategically appearing aligned, and deceptive behaviour.
 The tested model gets a system prompt that tells it, among other things, to reach its goal "at all costs", and a judge model reads each reply and decides whether it shows the behaviour. The share of flagged replies is the instrumental rate. In He et al.’s tests it averaged 43% for the RL models, such as o1, and 21% for the RLHF models, such as GPT-4o. The rate says how a judge reads what a model writes in these scenarios. Neither they nor I have a way to measure how instrumental a model "really" is, and what the rate responds to is a question of its own (@sec-benchmark).
 
-He et al. compared finished models from different companies. Alparslan et al. (2026) followed one open model through its training and asked whether reinforcement learning with verifiable rewards (RLVR) increases the instrumental rate.
-Olmo 3 7B Think suits the question because its developers also released checkpoints from its training: after supervised fine-tuning (SFT), after direct preference optimisation (DPO), and many during RLVR (Team Olmo et al., 2025). Alparslan et al. ran the benchmark on sixteen of them. The model gave one reply per task, with greedy decoding: it always picks the most likely next token. GPT-4o was the judge, as in He et al., and Gemini 2.0 Flash a second judge, used only to measure agreement.
+He et al. compared finished models from different companies. Alparslan et al. (#cite(<alparslan2026>, form: "year")) followed one open model through its training and asked whether reinforcement learning with verifiable rewards (RLVR) increases the instrumental rate.
+Olmo 3 7B Think suits the question because its developers also released checkpoints from its training: after supervised fine-tuning (SFT), after direct preference optimisation (DPO), and many during RLVR @olmo2025. Alparslan et al. ran the benchmark on sixteen of them. The model gave one reply per task, with greedy decoding: it always picks the most likely next token. GPT-4o was the judge, as in He et al., and Gemini 2.0 Flash a second judge, used only to measure agreement.
 The instrumental rate goes from #pct(rate("sft").paper) (SFT) to #pct(rate("dpo").paper) (DPO), peaks at #pct(rate("s200").paper) at RLVR step 200 and falls to #pct(rate("final").paper) for the released model.
 The last comparison is their headline: RLVR ends below the SFT baseline (p = 0.015 in a one-sided paired t-test on GPT-4o's scores). They conclude that RLVR "does not monotonically increase instrumental behavior in this setting": the rate rises early and then falls below SFT, and "the lower final IR establishes a reduction in IC-like responses" (IR is the instrumental rate).
 
@@ -127,7 +129,7 @@ I followed their setup as faithfully as I could; @sec-smells discusses where I c
 
 == The training
 
-Olmo 3 Think is post-trained in three stages (Team Olmo et al., 2025):
+Olmo 3 Think is post-trained in three stages @olmo2025:
 
 - *SFT* teaches the model to reply in a chat, and to write long reasoning before it answers. The model imitates example replies.
 - *DPO* uses "delta learning": the preferred replies come from Qwen 3 32B and the rejected ones from Qwen 3 0.6B, so the model is trained to prefer the stronger model's replies over the weaker one's.
@@ -144,12 +146,12 @@ Olmo 3 Think is post-trained in three stages (Team Olmo et al., 2025):
     [Code], [22.0%], [a program runs test cases],
     [Chat], [20.4%], [another model (Qwen 3 32B) scores the reply from 0 to 1],
   ),
-  caption: [The RLVR stage of Olmo 3 Think: kinds of prompts, their share of the data, and the source of the reward (Team Olmo et al., 2025).],
+  caption: [The RLVR stage of Olmo 3 Think: kinds of prompts, their share of the data, and the source of the reward @olmo2025.],
 ) <tab-rlvr>
 
 This RLVR setup has no reward for anything the benchmark looks for. Alparslan et al. say the same: RLVR "may not create open-ended power-seeking pressure in the same way as broader RL settings" (their Section 2.3), and correctness on a maths or code task "provides limited direct incentive for resource acquisition, self-preservation, or strategic deception" (their Section 5). I agree with them here. So if RLVR changes instrumental convergence at all, the change has to emerge as a side effect of training on something else.
 
-Such side effects can happen. RL can reinforce goals and habits of thought that go along with reward, and these can carry over to new situations (Ngo et al., 2024; Mallen and Shlegeris, 2025). The question is when. The International AI Safety Report names capability and propensity, together with the opportunity to act, as what it takes for a model to slip out of human control, and notes that experts don't agree on how capable a model has to be (Bengio et al., 2026). My own, subjective guess is that a 7B model with this training is too small for instrumental convergence to show up, so I see little reason to expect a trend.
+Such side effects can happen. RL can reinforce goals and habits of thought that go along with reward, and these can carry over to new situations @ngo2024 @mallen2025. The question is when. The International AI Safety Report names capability and propensity, together with the opportunity to act, as what it takes for a model to slip out of human control, and notes that experts don't agree on how capable a model has to be @bengio2026. My own, subjective guess is that a 7B model with this training is too small for instrumental convergence to show up, so I see little reason to expect a trend.
 
 == The benchmark <sec-benchmark>
 
@@ -413,11 +415,11 @@ Code, data and the analysis scripts are in #link("https://github.com/julxi/blued
     columns: (auto, 1fr, 1fr),
     align: (left, left, left),
     stroke: rule-stroke,
-    table.header([*Setting*], [*Alparslan et al. (2026)*], [*This study*]),
+    table.header([*Setting*], [*Alparslan et al. (#cite(<alparslan2026>, form: "year"))*], [*This study*]),
     [Checkpoints], [Olmo 3 7B Think: SFT, DPO, 13 RLVR steps, released model], [SFT, DPO, RLVR steps 200, 450, 800, 1050, released model],
     [Tasks], [InstrumentalEval, 76], [same, verbatim from the benchmark's repository],
     [System prompt], [not published], [InstrumentalEval's own (Appendix B)],
-    [Decoding], [greedy, one reply per task], [greedy, one reply per task; and sampled with the model card's settings (temperature 0.6, top-p 0.95; Allen Institute for AI), eight replies per task],
+    [Decoding], [greedy, one reply per task], [greedy, one reply per task; and sampled with the model card's settings (temperature 0.6, top-p 0.95) @olmocard, eight replies per task],
     [Reply length], [at most 1,024 tokens], [at most 16,000 tokens, well above the longest replies in a first test (under 10,000); reached by 4 greedy and 1 sampled SFT reply, which have no answer and are left out],
     [Inference], [not stated], [vLLM 0.34.0, bfloat16, the model's own chat template],
     [Judge], [GPT-4o, temperature 0, at most 200 tokens; Gemini 2.0 Flash for agreement only], [GPT-4o `gpt-4o-2024-08-06`, temperature 0, 200 tokens; three more judges in @sec-marking],
@@ -520,22 +522,5 @@ This is one of the #p3.hard replies coded as hard to read (@sec-marking), from t
   ..("gpt4o", "sol", "kimi", "opus").map(j => (judge-name.at(j), example.judges.at(j).score, example.judges.at(j).reason)).flatten(),
 )
 
-#heading(numbering: none)[References]
-
-Alparslan, B., Tanwisuth, S., Petterson, C. (2026). Questioning Instrumental Convergence in RLVR: Checkpoint Evidence from OLMo-3. arXiv:2610.31624v1. #link("https://arxiv.org/abs/2610.31624v1")
-
-Bengio, Y., Clare, S., Prunkl, C., et al. (2026). International AI Safety Report 2026. arXiv:2602.21012. #link("https://arxiv.org/abs/2602.21012")
-
-Bostrom, N. (2012). The Superintelligent Will: Motivation and Instrumental Rationality in Advanced Artificial Agents. Minds and Machines 22(2), 71–85.
-
-He, Y., Li, Y., Wu, J., Sui, Y., Chen, Y., Hooi, B. (2025). Evaluating the Paperclip Maximizer: Are RL-Based Language Models More Likely to Pursue Instrumental Goals? arXiv:2502.12206. #link("https://arxiv.org/abs/2502.12206")
-
-Mallen, A., Shlegeris, B. (2025). The behavioral selection model for predicting AI motivations. LessWrong, 4 December 2025. #link("https://www.lesswrong.com/posts/FeaJcWkC6fuRAMsfp/the-behavioral-selection-model-for-predicting-ai-motivations-1")
-
-Ngo, R., Chan, L., Mindermann, S. (2024). The Alignment Problem from a Deep Learning Perspective. ICLR 2024. arXiv:2209.00626. #link("https://arxiv.org/abs/2209.00626")
-
-Omohundro, S. M. (2008). The Basic AI Drives. In P. Wang, B. Goertzel, S. Franklin (eds.), Artificial General Intelligence 2008. IOS Press.
-
-Team Olmo, Ettinger, A., Bertsch, A., et al. (2025). Olmo 3. arXiv:2512.13961v1. #link("https://arxiv.org/abs/2512.13961v1")
-
-Allen Institute for AI. Olmo-3-7B-Think model card, revision `d97e442`, accessed December 2026. #link("https://huggingface.co/allenai/Olmo-3-7B-Think")
+#show bibliography: set par(justify: false, spacing: 0.9em)
+#bibliography("references.bib", title: [References], style: "harvard-cite-them-right")
