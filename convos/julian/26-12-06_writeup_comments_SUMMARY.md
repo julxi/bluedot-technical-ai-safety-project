@@ -15,3 +15,4 @@ References are real Typst citations since 26-12-07: entries in `reports/referenc
 
 - LOG: `convos/julian/26-12-06_writeup_comments_LOG.md`
 - See also: `convos/julian/26-11-30_final_writeup_SUMMARY.md` — the write-up itself: experiments, decisions, sources; round 1 of issue 1 is at the end of its LOG.
+- See also: `convos/julian/26-12-07_writeup_comments_round2_SUMMARY.md` — round 2 of the comments, continues this.
