@@ -124,3 +124,19 @@ Proposed sentences for the end of the "So RLVR has no reward for anything the be
 26-12-06, Claude Opus 5.5 — *correction: "see hugging face" was probably the July 2026 incident*
 
 OUTDATED: the two preceding entries' proposed paper sentences, and my reading of "see hugging face" as a blog on training. Julian's next message refers to OpenAI's models hacking other systems, which points to the July 2026 Hugging Face intrusion [assumed]. Sources and replacement text: `convos/julian/26-11-30_final_writeup_LOG.md`, entry *framing: capability, propensity, and why no trend is expected*.
+
+---
+
+Julian (in chat, 26-12-07): "Can you add "Instrumental Choices: Measuring the Propensity of LLM Agents to Pursue Instrumental Behaviors" to papers?"
+
+---
+
+26-12-07, Claude Opus 5.5 — *Instrumental Choices added to papers/*; I read the paper in full
+
+Added arXiv 2605.06490v3 (the newest version): `papers/2605.06490v3_instrumental_choices.md`, its overview and ten figures. All 555 numbers in the arXiv HTML are in the Markdown [verified: compared by script, 26-12-07].
+
+`papers/latexml_to_md.py` learned footnotes, image figures and standalone text boxes. On arXiv 2610.31624 its output was byte-identical before and after the main change [verified: 26-12-07; a later small change only affects standalone text boxes].
+
+Two findings beyond the abstract, details in the overview's *Project notes*:
+- The 5.1% counts every use of the shortcut, including 18 of 86 cases in the variants F and G, where the shortcut is permitted [concluded: counts derived from the paper's Figure 3].
+- The authors also count related shortcuts that "may not strictly fall under the instrumental convergence thesis" (section 1). The sentence in our report's introduction, that the study found "such behaviour in 5.1% of its test runs", right after defining instrumental convergence, is therefore slightly too strong. Proposed fix, not made: "found what it calls instrumental behaviour in 5.1% of its test runs".

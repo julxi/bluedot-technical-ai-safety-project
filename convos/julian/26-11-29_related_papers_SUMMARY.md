@@ -1,11 +1,11 @@
 # SUMMARY: Related papers (literature sweep)
 
-**Last updated:** 26-12-06 (sources for "RLVR is not agentic training" and for frontier labs' multi-turn training added; nothing added to `papers/`)
+**Last updated:** 26-12-07 (Instrumental Choices read in full and added to `papers/`)
 
-Julian asked for other papers relevant to the project. Full list with one-paragraph notes and evidence level per paper: LOG entry *literature sweep: papers beyond the two in papers/*. No paper was read in full; in the first sweep (groups A-F) 9 abstracts/posts were fetched, the rest is from search snippets [verified: fetches 26-11-29].
+Julian asked for other papers relevant to the project. Full list with one-paragraph notes and evidence level per paper: LOG entry *literature sweep: papers beyond the two in papers/*. Only Instrumental Choices was read in full (26-12-07); in the first sweep (groups A-F) 9 abstracts/posts were fetched, the rest is from search snippets [verified: fetches 26-11-29].
 
 Groups (LOG numbering):
-- **A. Instrumental-convergence evals**: Instrumental Choices (arXiv 2605.06490, action-based agent benchmark, code public); Steerability of IC tendencies (arXiv 2601.01584, InstrumentalEval on Qwen3, prompt suffix moves the rate from 81.69% to 2.82%); Perez et al. model-written evals (arXiv 2212.09251, large multiple-choice shutdown/corrigibility sets).
+- **A. Instrumental-convergence evals**: Instrumental Choices (arXiv 2605.06490, action-based agent benchmark, code public; in `papers/`, start with `papers/2605.06490v3_instrumental_choices_OVERVIEW.md`); Steerability of IC tendencies (arXiv 2601.01584, InstrumentalEval on Qwen3, prompt suffix moves the rate from 81.69% to 2.82%); Perez et al. model-written evals (arXiv 2212.09251, large multiple-choice shutdown/corrigibility sets).
 - **B. Stage-wise studies on Olmo 3 checkpoints**: eval awareness across Olmo 3 32B Think training (Alignment Forum, Bharadwaj & Kirk; rises in SFT and RLVR, flat in DPO after a chat-template fix); Emergent Unfaithfulness (arXiv 2610.00568, DPO the stage where the effect grows most); harmlessness preferences (arXiv 2609.23935, DPO jump per a snippet); UK AISI non-production reward-hacking replication on Olmo 3 (LessWrong, mixed emergent misalignment).
 - **C. RL as a cause of misalignment**: MacDiarmid et al. (arXiv 2511.18397, via reward hacking); iterative DPO (arXiv 2609.06649).
 - **D. Shutdown/corrigibility in agents**: ROGUE (arXiv 2606.00341, text-only evals underestimate agentic failures); two more unread.
@@ -17,7 +17,7 @@ Groups (LOG numbering):
 
 **Reading order recommended** [concluded, not ratified]: Mind the Gap (bears on the free-text vs forced-choice mirror image in `reports/judge_vs_mc.typ`); Olmo 3 eval awareness (confound for self-report, cheap covariate); Perez et al. MC sets (more shutdown items); Instrumental Choices (if the sandbox direction goes ahead); the two statistics papers when the open statistics criterion is decided.
 
-Open: which papers to add to `papers/` (conversion per `docs/PAPERS.md`); whether any paper cites or answers arXiv 2610.31624.
+Open: which other papers to add to `papers/` (conversion per `docs/PAPERS.md`); whether any paper cites or answers arXiv 2610.31624.
 
 - See also: `convos/julian/26-11-27_behavioural_eval_SUMMARY.md` — groups A, D, E bear on the forced-choice and sandbox work.
 - See also: `convos/julian/26-11-23_judge_reliability_SUMMARY.md` — group F.

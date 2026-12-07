@@ -2,7 +2,10 @@
 
 Usage: python3 -I latexml_to_md.py <paper.html> <out.md>
 Handles: headings, paragraphs, inline/display math (from the TeX annotation),
-tables (GFM), text-box figures (blockquotes), itemize lists, bibliography.
+tables (GFM), text-box figures (blockquotes), itemize lists, bibliography,
+standalone text boxes (blockquotes), footnotes (inline, as [Footnote: ...]).
+Image figures become links into {arxiv id}_figures/, with the source file's name and the
+ending .png; the images themselves have to be put there by hand.
 Fails loudly on any element class it does not know how to handle at block level.
 """
 
@@ -41,6 +44,30 @@ def inline(node):
         raise AssertionError(f"svg in inline context: {node.get('id')}")
     if "ltx_rule" in cl:
         return ""
+    if "ltx_note" in cl:
+        content = node.find(class_="ltx_note_content")
+        assert content is not None, f"note without content: {node.get('id')}"
+        body = "".join(
+            inline(c)
+            for c in content.children
+            if not (isinstance(c, bs4.Tag) and {"ltx_note_mark", "ltx_tag_note"} & set(classes(c)))
+        )
+        return f" \\[Footnote: {WS.sub(' ', body).strip()}\\]"
+    if "ltx_font_bold" in cl and any(
+        isinstance(c, bs4.Tag) and "ltx_font_medium" in classes(c) for c in node.children
+    ):
+        # A bold run-in label followed by its text, which LaTeXML nests inside the bold span.
+        # A typewriter class on the outer span is the box's styling and is dropped.
+        label, rest = "", ""
+        for c in node.children:
+            if isinstance(c, bs4.Tag) and "ltx_font_medium" in classes(c):
+                rest += inline(c)
+            else:
+                assert not rest.strip() or not inline(c).strip(), (
+                    f"bold text after medium text: {node.get('id')}"
+                )
+                label += inline(c)
+        return f"**{WS.sub(' ', label).strip()}** {rest.strip()}"
     if "ltx_itemize" in cl:
         assert node.find_parent("td") is not None, (
             f"list in inline context outside a table cell: {node.get('id')}"
@@ -67,7 +94,7 @@ def inline(node):
         lead = inner[: len(inner) - len(inner.lstrip())]
         trail = inner[len(inner.rstrip()) :]
         core = inner.strip()
-        if mono:
+        if mono and "`" not in core:
             core = f"`{core}`"
         if ital:
             core = f"*{core}*"
@@ -133,6 +160,52 @@ def figure_box(fig):
     return "\n>\n".join("> " + ln for ln in lines)
 
 
+def text_box(node):
+    """Standalone text box (svg with foreignobjects, outside any figure) as a blockquote."""
+    parts, code = [], []
+
+    def flush():
+        while code and not code[-1].strip():
+            code.pop()
+        if code:
+            parts.append("\n".join(["> ```", *[f"> {ln}".rstrip() for ln in code], "> ```"]))
+            code.clear()
+
+    contents = node.find_all("span", class_="ltx_foreignobject_content")
+    assert contents, f"text box without text: {node.get('id')}"
+    for content in contents:
+        paras = [p for p in content.find_all(class_="ltx_p") if not p.find_parent(class_="ltx_p")]
+        assert paras, f"text box without paragraphs: {node.get('id')}"
+        n_par = sum(len(WS.sub("", p.get_text())) for p in paras)
+        n_all = len(WS.sub("", content.get_text()))
+        assert n_par == n_all, f"text outside the paragraphs of a text box: {node.get('id')}"
+        for p in paras:
+            if p.find(class_="ltx_verbatim"):
+                code.append(p.get_text().strip("\n").replace("\xa0", " "))
+            else:
+                flush()
+                t = line(p)
+                if t.count("`") == 2 and t[0] == t[-1] == "`":
+                    t = t[1:-1]  # typewriter as the box's font, not as code
+                if t:
+                    parts.append("> " + t)
+    flush()
+    return "\n>\n".join(parts)
+
+
+def image_link(fig, cap):
+    """Markdown image link for a figure whose content is an image file, or None."""
+    images = fig.find_all(["img", "object"])
+    if not images:
+        return None
+    assert len(images) == 1, f"{fig.get('id')}: {len(images)} images"
+    src = images[0].get("src") or images[0].get("data")
+    folder, name = src.split("/")
+    tag = cap.find(class_="ltx_tag_figure")
+    print(f"{fig.get('id')}: image {src}", file=sys.stderr)
+    return f"![{line(tag).rstrip(':')}]({folder}_figures/{name.rsplit('.', 1)[0]}.png)"
+
+
 HEADING = {"h1": "#", "h2": "##", "h3": "###", "h4": "####", "h5": "#####", "h6": "######"}
 PASS = {
     "ltx_para",
@@ -142,6 +215,7 @@ PASS = {
     "ltx_section",
     "ltx_subsection",
     "ltx_subsubsection",
+    "ltx_paragraph",
     "ltx_appendix",
     "ltx_abstract",
     "ltx_bibliography",
@@ -158,6 +232,8 @@ def blocks(node, out):
             out.append(f"{HEADING[c.name]} {line(c)}")
         elif "ltx_authors" in cl:
             out.append("    ".join(line(p) for p in c.find_all(class_="ltx_personname")))
+        elif c.name == "span" and c.find("svg", class_="ltx_picture"):
+            out.append(text_box(c))
         elif "ltx_pagination" in cl or "ltx_rule" in cl:
             continue
         elif (
@@ -193,7 +269,7 @@ def blocks(node, out):
         elif c.name == "figure" and "ltx_figure" in cl:
             cap = c.find("figcaption")
             assert cap is not None
-            out.append(figure_box(c))
+            out.append(image_link(c, cap) or figure_box(c))
             out.append(line(cap))
         elif c.name == "ul" and "ltx_biblist" in cl:
             for li in c.find_all("li", class_="ltx_bibitem"):
@@ -226,6 +302,9 @@ def main():
         a.string = href
         n_ext += 1
     print(f"replaced {n_ext} bibliography link labels with their URLs", file=sys.stderr)
+    for a in arts[0].find_all("a"):
+        if a.find("svg"):  # badge-style link: the label is drawn inside an svg
+            a.replace_with(f"{line(a.find(class_='ltx_foreignobject_content'))}: {a['href']}")
     for a in arts[0].find_all(["cite", "a"]):
         a.unwrap()
     out = []
