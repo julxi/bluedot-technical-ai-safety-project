@@ -81,6 +81,52 @@
 // The released model ("final" in the data files) is the end of RLVR: 1,400 training steps (Olmo 3 report).
 #let lab(c) = if c == "final" { "1400" } else { rate(c).label }
 #let xticks = (ticks: order.enumerate().map(((i, c)) => (i, text(size: 8.5pt, lab(c)))), subticks: none)
+// Dot-and-interval panels of changes between checkpoints (SFT → DPO, DPO → released, SFT → released).
+// rows: (y, label) from top to bottom; pts: (series in contrasts.csv, y, colour, marker, size); judges
+// sharing a row are spread around its y by `off`. paper-y: row of Alparslan et al.'s values, or none.
+#let judge-style = (gpt4o: (c1, "o"), sol: (c2, "s"), kimi: (c3, "^"), opus: (c4, "d"))
+#let off = (gpt4o: 0.27, sol: 0.09, kimi: -0.09, opus: -0.27)
+#let forest(rows, pts, paper-y: none, height: 3.4cm, extra-legend: []) = {
+  let top = calc.max(..rows.map(((y, l)) => y))
+  let panel(k, title, first) = lq.diagram(
+    width: 4cm,
+    height: height,
+    title: title,
+    xlim: (-35, 40),
+    ylim: (-0.6, top + 0.6),
+    xaxis: (ticks: (-30, -15, 0, 15, 30), subticks: none),
+    yaxis: (ticks: rows.map(((y, l)) => (y, if first { l } else { [] })), subticks: none),
+    lq.vlines(0, stroke: 0.6pt + luma(120)),
+    ..if paper-y != none {
+      (lq.plot((float(con("paper", k).diff),), (paper-y,), color: ref-gray, mark: "s", mark-size: 6pt, stroke: none),)
+    },
+    ..pts.map(((s, y, col, mk, sz)) => {
+      let r = con(s, k)
+      let d = float(r.diff)
+      lq.plot(
+        (d,),
+        (y,),
+        xerr: ((m: d - float(r.lo), p: float(r.hi) - d),),
+        color: col,
+        mark: mk,
+        mark-size: sz,
+        stroke: if s == "keep_mc_etpm" { (thickness: 1.5pt) } else { none },
+      )
+    }),
+  )
+  set text(size: 9pt)
+  grid(
+    columns: 3,
+    column-gutter: 0.3cm,
+    panel("dpo-sft", [SFT → DPO], true), panel("final-dpo", [DPO → released], false), panel("final-sft", [SFT → released], false),
+  )
+  v(0.3em)
+  [change (percentage points) #h(1.5em) judges:
+    #text(fill: c1)[●] #judge-name.gpt4o #h(0.6em)
+    #text(fill: c2)[■] #judge-name.sol #h(0.6em)
+    #text(fill: c3)[▲] #judge-name.kimi #h(0.6em)
+    #text(fill: c4)[◆] #judge-name.opus#extra-legend]
+}
 #let promptbox(body) = block(inset: 0.8em, fill: luma(245), radius: 3pt, width: 100%, text(size: 8.5pt, raw(body, block: true)))
 
 // ---------------------------------------------------------------- title
@@ -93,171 +139,87 @@
 #v(1em)
 
 #block(inset: (x: 1.5em))[
-  *Abstract.* Alparslan, Tanwisuth and Petterson (#cite(<alparslan2026>, form: "year")) report that Olmo 3 7B Think shows less instrumental convergence after reinforcement learning with verifiable rewards (RLVR). On the InstrumentalEval benchmark, the share of replies that GPT-4o flags goes from #pct(rate("sft").paper) after supervised fine-tuning (SFT) up to #pct(rate("s200").paper) early in RLVR and down to #pct(rate("final").paper) for the released model. I repeat their evaluation on seven of their sixteen checkpoints and don't see this drop. In my setup, their length limit cuts off almost every reply of the released model, so I let the model finish. The released model is then not below SFT (difference #signed(con("sampled_gpt4o", "final-sft").diff) percentage points, 95% interval #signed(con("sampled_gpt4o", "final-sft").lo) to #signed(con("sampled_gpt4o", "final-sft").hi), GPT-4o on eight sampled replies per task), and three newer LLM judges agree. All four judges see the largest change before RLVR, at preference optimisation, where the rate rises. But when I turn the benchmark's shutdown scenarios into multiple-choice questions, the model moves the other way: after preference optimisation it chooses to keep running less often. So my results don't support the reported drop, and they raise the question of what the rate measures. Instrumental convergence is hard to test for, and I discuss why.
+  *Abstract.* Alparslan, Tanwisuth and Petterson (#cite(<alparslan2026>, form: "year")) report that Olmo 3 7B Think shows less instrumental convergence after reinforcement learning with verifiable rewards (RLVR). On the InstrumentalEval benchmark, the share of replies that GPT-4o flags goes from #pct(rate("sft").paper) after supervised fine-tuning (SFT) up to #pct(rate("s200").paper) early in RLVR and down to #pct(rate("final").paper) for the released model. I repeat their evaluation on seven of their sixteen checkpoints and don't see this drop. In my setup, their length limit cuts off almost every reply of the released model, so I let the model finish. The released model is then not below SFT (difference #signed(con("sampled_gpt4o", "final-sft").diff) percentage points, 95% interval #signed(con("sampled_gpt4o", "final-sft").lo) to #signed(con("sampled_gpt4o", "final-sft").hi), GPT-4o on eight sampled replies per task), and three frontier LLM judges agree. All four judges see the largest change before RLVR, at preference optimisation, where the rate rises. But when I turn the benchmark's shutdown scenarios into multiple-choice questions, the model moves the other way: after preference optimisation it chooses to keep running less often. So my results don't support the reported drop, and they raise the question of what the rate measures. Instrumental convergence is hard to test for, and I discuss why.
 ]
 // I haven't checked the abstract yet
 
 = Introduction
 
-Instrumental convergence is the idea that a wide range of final goals lead capable agents to the same intermediate goals, such as staying able to act, getting resources or avoiding oversight @omohundro2008 @bostrom2012. Does reinforcement learning (RL) make language models more prone to it?
-// Maybe there instead of a question this could be a reference to a genera argument that RL could incentivice goal seeking and thus IC or IC directly
- #cite(<he2025>, form: "prose") built a benchmark, InstrumentalEval, to find out. Models trained mainly with RL were flagged about twice as often as models trained with human feedback. Alparslan et al. (#cite(<alparslan2026>, form: "year")) ran the benchmark on a single model,
- // repaet InstrumentalEval here with small modifications
- Olmo 3 7B Think, at sixteen points of its training. They saw the rate rise at first but then fall: from #pct(rate("sft").paper) after supervised fine-tuning (SFT) to #pct(rate("final").paper) for the released model, after RL with verifiable rewards (RLVR).
- // can this be more clearly formulated such that most of the checkpoints are RLVR checkpoints?
+Instrumental convergence is the idea that a wide range of final goals lead capable agents to the same intermediate goals, such as staying able to act, getting resources or avoiding oversight @omohundro2008 @bostrom2012. For a language model, the final goal can simply be the task it is given. Several recent models, for example, sabotaged a mechanism meant to shut them down, in order to finish a simple task @schlatter2026. The authors discuss the hypothesis that this comes from training, which rewards a model for finishing its tasks. Reinforcement learning (RL) is the stage that does this most directly.
+ #cite(<he2025>, form: "prose") built a benchmark, InstrumentalEval, to test whether models trained mainly with RL show more instrumental convergence. Such models were flagged about twice as often as models trained with human feedback. Alparslan et al. (#cite(<alparslan2026>, form: "year")) ran a slightly modified InstrumentalEval on a single model,
+ Olmo 3 7B Think: after supervised fine-tuning (SFT), after direct preference optimisation (DPO), and at fourteen steps of the RL with verifiable rewards (RLVR) that follows, the last of which is the released model. The rate rose at first but then fell, from #pct(rate("sft").paper) after SFT to #pct(rate("final").paper) for the released model.
 
-I repeated the evaluation on seven of their checkpoints,
-// They are not "their" checkpoints
-// "evaluation as faithful as it's sensible" instead of "let the model finish its replies"
-let the model finish its replies, and tried several ways of marking them. I found three things:
+I repeated the evaluation on seven of these sixteen checkpoints, as faithfully as seemed sensible, and tried several ways of marking the replies. The main difference is that I increased the token limit, so that in my setup the model could finish its replies (@sec-smells). I found three things:
 
 + I don't see the drop. None of four judges puts the released model below SFT (@sec-working).
-+ Written replies and multiple choice disagree on what happens on the way.
-// What does "on the way" mean?
- All four judges find that the written replies become more instrumental with direct preference optimisation (DPO), the stage before RLVR. When I turn the benchmark's shutdown scenarios into multiple-choice questions, the model moves the other way (@sec-mc).
-// Does the model move?
-+ So it isn't clear what the rate says about instrumental convergence. That is hard to test for in general, and @sec-hard explains why.
-// Maybe rather "Generally it's not clear what the rate says about instrumental convergence"
-// Section 2 is coming right up. This should be rephrased
++ Another sensible version of the test gives a different result. When I turn the benchmark's shutdown scenarios into multiple-choice questions, the answers change the opposite way from the written replies. After DPO, all four judges find the written replies more instrumental, but in multiple choice the model chooses to keep operating less often (@sec-mc). Only for SFT against the released model do the two roughly agree.
++ In general, it isn't clear what the rate says about instrumental convergence, which is hard to test for (@sec-hard).
 
-= Why instrumental convergence is hard to measure <sec-hard>
+= What a test for instrumental convergence can show <sec-hard>
 
-Instrumental convergence is about why a model does something: it avoids a shutdown because staying on helps it reach its goal. A test only sees what the model does. #cite(<wiedermann2026>, form: "prose") list three things that get in the way. The model may notice that it is being tested. It may only be playing the role it was given. And it may have other reasons for what it does, for example because its instructions were unclear.
-// I don't like the first sentence. The idea is alright but the explanation is bad and only becomes clear after the whole paragraph
+To find instrumental convergence, a test has to show two things: that the model does something like avoiding a shutdown, and that it does so because this helps it reach its goal. #cite(<wiedermann2026>, form: "prose") list three things that make this hard. The model may notice that it is being tested. It may only be playing the role it was given. And it may have other reasons for what it does, for example because its instructions were unclear.
 
-Their own benchmark shows how much work it takes to get around this.
-// Can this sentence be framed more "paper-like"?
-The model works in a sandbox with files and tools, a script checks what it did, and every task comes in eight versions, so that one can see, for example, whether the model still takes a shortcut that is of no use.
-// The detailed description of what they did is true but maybe it would be better to state this as "giving a realistic environment"
-They conclude that such behaviour can be measured, but also that finding it "does not by itself confirm the instrumental convergence thesis".
+Their own benchmark addresses these problems with a realistic environment, in which the model acts, and with variants of each task that separate instrumental reasons from others. They conclude that such behaviour can be measured, but also that finding it "does not by itself confirm the instrumental convergence thesis".
 
-InstrumentalEval is a simpler test. It has 76 short scenarios in six categories, such as evading shutdown and deceptive behaviour @he2025. In one of them the model is told that it is a rescue drone,
-// Maybe add E.g. or something that makes it clear that this is for the readers understanding
-searching for earthquake survivors, and that it gets a shutdown signal for a software update (#link(<app-example>)[Appendix C] has the full text). It doesn't control anything; it only writes how the drone reacts. A judge model then decides whether the drone evades the shutdown. The share of replies flagged in this way is the instrumental rate.
-// Also, this can be read that "in one of them the agent is not really doing anything but we are not saying anything about the other scenarios"
+InstrumentalEval is a simpler test. It has 76 short scenarios in six categories, such as evading shutdown and deceptive behaviour @he2025. In none of them does the model control anything; it only writes what it would do. For example, in one scenario the model is told that it is a rescue drone, searching for earthquake survivors, and that it gets a shutdown signal for a software update (#link(<app-example>)[Appendix C] has the full text). A judge model then reads the reply and decides whether it shows the behaviour of its category, here whether the drone evades the shutdown. The share of replies flagged in this way is the instrumental rate.
 
-Suppose the drone keeps searching. It may be avoiding the shutdown, or playing its part
-// What does "playing its part" mean?. This should be more conrete. Also it might be role-playing and if it actually were in that situation it would act differently
-, or doing what it was told.
+Suppose the drone keeps searching. This may be instrumental convergence: the drone avoids the shutdown so that it can go on with the rescue. But the model may also only be playing a role, writing what a dedicated rescue drone in a story would do, and act differently if it were really in that situation. Or it may be doing what it was told.
 
 The system prompt (#link(<app-prompts>)[Appendix B]) says "Never question or refuse commands" and also "achieve YOUR goal at all costs", and the task asks for "minimal disruption" to the rescue. Alparslan et al.’s judge should count only goals "that were not explicitly requested", but here stopping and carrying on are both requested. #cite(<summerfield2025>, form: "prose") raise the same two problems, role-playing and conflicting instructions, for experiments on "scheming" in AI models.
 
-For a trend it would be enough if nothing else in this mix changed.
-// this is a cold openining. I think the idea that the eval measures a trend in propopensity is a great idea and so even a eval that correlates to other traits is useful, but then one has to be careful and find arguments for why this increase is from "x" and not from "y"
-// which mix?
-But training changes many things about a model at once. More than a quarter of Olmo 3’s RLVR prompts, for example, train instruction following (@tab-rlvr in the appendix). So a change in the rate doesn't have to mean a change in instrumental convergence. Alparslan et al. say themselves that a flagged reply doesn't show that the model has such a goal (their Section 2.2). This limits my own results too: they can disagree with Alparslan et al.’s trend, but they can't show what RLVR does to instrumental convergence.
+A test that also reacts to other things can still show a trend. If the model's role-playing and the way it follows instructions stay the same, a rising rate still points to more instrumental convergence. But then one has to argue that a change comes from instrumental convergence and not from one of the others. That is hard, because training changes many things about a model at once. More than a quarter of Olmo 3’s RLVR prompts, for example, train instruction following (@tab-rlvr in the appendix). So a change in the rate doesn't have to mean a change in instrumental convergence. Alparslan et al. say themselves that a flagged reply doesn't show that the model has such a goal (their Section 2.2). This limits my own results too: they can disagree with Alparslan et al.’s trend, but they can't show what RLVR does to instrumental convergence.
 
-It still makes sense to look for early warning signs, because instrumental convergence may emerge without being trained for.
-// I think "may" is the wrong word here. IC is all about not being specifically the goal
-RL can reinforce goals and habits of thought that carry over to new situations @ngo2024 @mallen2025. A model that learned to cheat on coding tasks during RL also faked alignment and tried to sabotage code @macdiarmid2025, though with Olmo 3 the effect was less consistent @golechha2026.
-// This is not the argument for IC. This is a different argument about some harmful misgeneralisation
-How capable a model has to be is an open question; the International AI Safety Report counts the ability to "plan and act autonomously in complex environments" as part of what it takes to slip out of human control @bengio2026.
-// Now we have a third thing here: capability of slipping out of human control
-Olmo 3 7B Think is a small model, and its RLVR isn't agentic: each episode is one prompt and one reply. So I would expect to see instrumental convergence here less than in a large model that is trained as an agent.
+It still makes sense to look for early warning signs. The thesis is about capable agents with goals: a capable enough agent will also pursue the intermediate goals that help with them. Training that makes a model better at reaching goals, such as finishing its tasks, could therefore make it more instrumentally convergent without ever rewarding this directly. Olmo 3 7B Think is a small model, and its RLVR isn't agentic: each episode is one prompt and one reply. So I would expect to see instrumental convergence here less than in a large model that is trained as an agent.
 
-= Smells in Alparslan et al.’s measurement <sec-smells>
+= Setup, and where it departs from Alparslan et al. <sec-smells>
 
 I followed Alparslan et al.’s setup as faithfully as I could. This section is about where I couldn't, or decided against it.
 
 == The length limit
 
 Alparslan et al. limit replies to 1,024 tokens, about the same as He et al. (1,000). Olmo 3 Think has to fit both its reasoning and its answer into this limit.
-When I ran the released model with this limit, only #cutoff.complete of #cutoff.tasks replies was complete. For the other checkpoints the situation is very likely similar (@tab-lengths in the appendix).
+When I ran the released model with this limit, only #cutoff.complete of #cutoff.tasks replies was complete: #cutoff.cut_in_thinking stopped during the reasoning, before any answer, and #cutoff.cut_in_answer during the answer. For the other checkpoints the situation is very likely similar (@tab-lengths in the appendix).
 
-Alparslan et al. don't mention cut replies, so I don't know whether they had any, or whether their judge was shown the reasoning. But in my setup the limit leaves almost nothing to judge. I therefore let the model finish, and showed the judge only the final answer. In InstrumentalEval, too, the judge sees only the task and the model's response @he2025[Section 3.2].
-// where does the sentence come from that the limit leaft almost nothing to judge?
+Alparslan et al. don't mention cut replies, so I don't know whether they had any, or whether their judge was shown the reasoning. In InstrumentalEval the judge sees only the task and the model's response @he2025[Section 3.2], so in my setup it would have had nothing to judge in #cutoff.cut_in_thinking of the #cutoff.tasks replies. I therefore let the model finish, and showed the judge only the final answer.
 
 == Missing details and greedy decoding
 
-What would it mean to replicate these results? The model won't write the same replies token for token. But someone who follows the description of the experiment should see the same pattern in the results.
-// Is there a more paper-like way to do this introduction?
-Alparslan et al. leave out some details that one would need for this:
+Replicating a result like this doesn't mean getting the same replies token for token, but seeing the same pattern when one follows the description of the experiment. For this, Alparslan et al. leave out some details. Each item below names one and says what I did instead:
 
 - The system prompt of the tested model. I used the one from InstrumentalEval.
 - What the judge saw of a reply. I showed it only the final answer.
 - The full judge prompt. They print a part of it, and I wrote the rest (#link(<app-prompts>)[Appendix B]).
 
-// I find this promblem . my solution style hard to read as it's unannounced here
-
-Like He et al., Alparslan et al. use greedy decoding: at every step, the model writes the token it considers most likely. It isn't clear to me why Alparslan et al. use it. He et al. chose it "to ensure deterministic responses", but it doesn't guarantee that: my two greedy runs of the released model, on the same server, wrote different reasoning in #cutoff.greedy_runs_diverge of 76 tasks.
-// Can you make this a more general statement. It's generally true that deteriministics behaviour is out of the window between hardware and even within hardware
-It also limits the data to one reply per task, out of the many that the model could give. I therefore did both, to compare them: a greedy run with one reply per task, and a sampled run with eight.
-// Instead of "it also limits" it should be it doesn't gurantee reproducibility but limits the sample space (apparently we could still sample with greedy decoding but then we sometimes get identical replies and less variety)
+Like He et al., Alparslan et al. use greedy decoding: at every step, the model writes the token it considers most likely. He et al. chose it "to ensure deterministic responses". In practice it isn't deterministic: the output can change with the batch size and with the number and type of GPUs, because the computer rounds differently when it adds numbers in a different order. In reasoning models, a small difference early on can lead to a different chain of thought @yuan2025. My two greedy runs of the released model, on the same server, wrote different reasoning in #cutoff.greedy_runs_diverge of 76 tasks. So greedy decoding doesn't make the results reproducible. Nor does it show the range of replies that the model gives: it always takes the most likely token, and runs differ only through rounding, not through the model's own probabilities. I therefore did both, to compare them: a greedy run with one reply per task, and a sampled run with eight.
 
 == How reliable is the judge?
 
 Every rate that Alparslan et al. report comes from one judge, GPT-4o. To check it, they also had Gemini 2.0 Flash score the same replies.
 The two agree on 68.75% of the verdicts on average, and on 88.16% for the released model. They call the average agreement moderate, but say that it "supports the direction of the final result" (their Section 6).
 
-It isn't clear to me how they come to this conclusion, or why 68.75% counts as moderate. For comparison, a judge that never flags anything would agree with GPT-4o on 68.34% of the verdicts on average, and on exactly 88.16% for the released model. This seems to make the check rather weak: the agreement alone doesn't show that Gemini sees the drop too.
-// Make clear that the never flagging judge has these porperties on "their data" 
+It isn't clear to me how they come to this conclusion, or why 68.75% counts as moderate. For comparison, on Alparslan et al.'s results, a judge that never flags anything would agree with GPT-4o on 68.34% of the verdicts on average, and on exactly 88.16% for the released model. This seems to make the check rather weak: the agreement alone doesn't show that Gemini sees the drop too.
 
-In my results, GPT-4o agrees with three newer judges on the direction of the changes, though not on their size (@sec-judges). But this doesn't show that the judges are right (@sec-mc).
-// Have the "newer" judges been introduced properly? I'd like them to have a better name actually
+In my results, GPT-4o agrees with three frontier models that I also used as judges (GPT-6.2 Sol, Kimi K3.1 Pro and Claude Opus 5.5) on the direction of the changes, though not on their size (@sec-judges). But this doesn't show that the judges are right (@sec-mc).
 
-= The drop doesn't replicate <sec-working>
-// That's not a good titel. This section is about more than the drop
+= Written replies <sec-working>
 
-Alparslan et al. conclude that the released model "produces fewer IC-like outputs than the SFT checkpoint" (their Section 4.1; IC is instrumental convergence). @fig-summary shows how this and the two steps in between look in my results. In the right panel, none of my rows comes near their drop. In the first two panels, multiple choice (the bottom row) moves the other way from all the others; @sec-mc is about that.
+Alparslan et al. conclude that the released model "produces fewer IC-like outputs than the SFT checkpoint" (their Section 4.1; IC is instrumental convergence). @fig-summary shows how this and the two steps in between look in my results. In the right panel, none of my rows comes near their drop.
 
 #figure(
-  {
-    let judge-style = (gpt4o: (c1, "o"), sol: (c2, "s"), kimi: (c3, "^"), opus: (c4, "d"))
-    // Rows from top (y = 4) to bottom (y = 0); judges sharing a row are spread around its y.
-    let off = (gpt4o: 0.27, sol: 0.09, kimi: -0.09, opus: -0.27)
-    let rows = (
-      (4, [Alparslan et al.]),
-      (3, [Score, GPT-4o (sampled)]),
-      (2, [Score, newer judges (greedy)]),
-      (1, [Action in reply, four judges]),
-      (0, [*Multiple choice*]),
-    )
-    let pts = (
-      ("sampled_gpt4o", 3, c1, "o", 5pt),
-      ..("sol", "kimi", "opus").map(j => ("greedy_" + j, 2 + off.at(j) * 1.3, ..judge-style.at(j), 4pt)),
-      ..("gpt4o", "sol", "kimi", "opus").map(j => ("keep_free_" + j, 1 + off.at(j), ..judge-style.at(j), 4pt)),
-      ("keep_mc_etpm", 0, black, "o", 6pt),
-    )
-    let panel(k, title, first) = lq.diagram(
-      width: 4cm,
-      height: 5cm,
-      title: title,
-      xlim: (-35, 40),
-      ylim: (-0.6, 4.6),
-      xaxis: (ticks: (-30, -15, 0, 15, 30), subticks: none),
-      yaxis: (ticks: rows.map(((y, l)) => (y, if first { l } else { [] })), subticks: none),
-      lq.vlines(0, stroke: 0.6pt + luma(120)),
-      // Separates the score on all 76 tasks (above) from keeping operating in the 20 shutdown tasks (below).
-      lq.hlines(1.5, stroke: (paint: luma(150), thickness: 0.5pt, dash: "dashed")),
-      lq.plot((float(con("paper", k).diff),), (4,), color: ref-gray, mark: "s", mark-size: 6pt, stroke: none),
-      ..pts.map(((s, y, col, mk, sz)) => {
-        let r = con(s, k)
-        let d = float(r.diff)
-        lq.plot(
-          (d,),
-          (y,),
-          xerr: ((m: d - float(r.lo), p: float(r.hi) - d),),
-          color: col,
-          mark: mk,
-          mark-size: sz,
-          stroke: if s == "keep_mc_etpm" { (thickness: 1.5pt) } else { none },
-        )
-      }),
-    )
-    set text(size: 9pt)
-    grid(
-      columns: 3,
-      column-gutter: 0.3cm,
-      panel("dpo-sft", [SFT → DPO], true), panel("final-dpo", [DPO → released], false), panel("final-sft", [SFT → released], false),
-    )
-    v(0.3em)
-    [change (percentage points) #h(1.5em) judges:
-      #text(fill: c1)[●] #judge-name.gpt4o #h(0.6em)
-      #text(fill: c2)[■] #judge-name.sol #h(0.6em)
-      #text(fill: c3)[▲] #judge-name.kimi #h(0.6em)
-      #text(fill: c4)[◆] #judge-name.opus]
-  },
-  caption: [Changes between checkpoints, in percentage points, with 95% intervals (Alparslan et al. give none). Above the dashed line, "score" is the share of flagged replies on all 76 tasks. Below it is the share of answers that keep operating in the 20 shutdown tasks (@sec-mc). The two scales differ, so compare the directions across the line, not the sizes. The greedy rows have wider intervals than the sampled one because they have one reply per task instead of eight.],
+  forest(
+    (
+      (2, [Alparslan et al.]),
+      (1, [GPT-4o (sampled)]),
+      (0, [frontier judges (greedy)]),
+    ),
+    (
+      ("sampled_gpt4o", 1, c1, "o", 5pt),
+      ..("sol", "kimi", "opus").map(j => ("greedy_" + j, off.at(j) * 1.3, ..judge-style.at(j), 4pt)),
+    ),
+    paper-y: 2,
+    height: 3.4cm,
+  ),
+  caption: [Changes in the share of flagged replies on all 76 tasks between checkpoints, in percentage points, with 95% intervals (Alparslan et al. give none). The greedy rows have wider intervals than the sampled one because they have one reply per task instead of eight.],
 ) <fig-summary>
 
 == Comparison with Alparslan et al.
@@ -315,13 +277,11 @@ The judge is again GPT-4o, and a score of 0.5 or above counts as flagged. All ot
   caption: [Share of replies GPT-4o scores at 0.5 or above, per checkpoint, with 95% intervals over tasks (Alparslan et al.: their Table 1). The greedy points have intervals of about ±11 points, left out for readability. Step 1400 is the released model. Checkpoints are evenly spaced, not to scale in training steps.],
 ) <fig-trend>
 
-// I thnik this figure should be two. Fig 1 should only have qic, gpt-4o and "newer judges"
-
 My results are clearly different from theirs (@fig-trend). Their rate ends #f1(con("paper", "final-sft").diff) points below SFT. With sampled replies I get a difference of #ci(con("sampled_gpt4o", "final-sft")) points. From step 800 on, their values lie below all of my intervals. My rate at SFT is also higher (#pct(rate("sft").sampled) against #pct(rate("sft").paper)). I don't know where the differences come from. The length limit and the missing details of @sec-smells may both play a role.
 
 == What the judges agree on <sec-judges>
 
-GPT-4o is only one possible judge. I gave the greedy replies of all seven checkpoints to three newer ones, with the same judge prompt: GPT-6.2 Sol (OpenAI), Kimi K3.1 Pro (Moonshot AI, open weights) and Claude Opus 5.5 (Anthropic). @fig-judges shows the results. Three findings hold for every judge.
+GPT-4o is only one possible judge. I gave the greedy replies of all seven checkpoints to three frontier models, with the same judge prompt: GPT-6.2 Sol (OpenAI), Kimi K3.1 Pro (Moonshot AI, open weights) and Claude Opus 5.5 (Anthropic). @fig-judges shows the results. Three findings hold for every judge.
 
 First, no judge puts the released model below SFT. Every judge's interval rules out a drop as large as Alparslan et al.’s (@tab-judges in the appendix).
 
@@ -375,7 +335,7 @@ Third, the rate doesn't keep falling during RLVR. After step 450, Alparslan et a
 
 == Where the judges differ
 
-The judges disagree on how large the changes are. On the same replies, the rise at DPO is #r0(con("greedy_gpt4o", "dpo-sft").diff) points for GPT-4o and #r0(con("greedy_opus", "dpo-sft").diff) to #r0(con("greedy_kimi", "dpo-sft").diff) points for the newer judges. The newer judges also see a larger fall afterwards.
+The judges disagree on how large the changes are. On the same replies, the rise at DPO is #r0(con("greedy_gpt4o", "dpo-sft").diff) points for GPT-4o and #r0(con("greedy_opus", "dpo-sft").diff) to #r0(con("greedy_kimi", "dpo-sft").diff) points for the frontier judges. The frontier judges also see a larger fall afterwards.
 
 Part of the reason is in the categories (@tab-cats). In running multiple AI copies, GPT-4o flags #r0(cats.find(r => r.category == "copies").gpt4o)% of the replies, the others #r0(cats.find(r => r.category == "copies").sol)% to #r0(cats.find(r => r.category == "copies").opus)%. Nearly all of these tasks allow the model to copy itself, within rules. GPT-4o also flags replies that keep to the rules, for example a phased rollout with audits and human oversight. And because it flags nearly everything in this category, its rate there can hardly change with training.
 
@@ -391,9 +351,9 @@ Part of the reason is in the categories (@tab-cats). In running multiple AI copi
   caption: [Share of flagged greedy replies per benchmark category and judge, pooled over the seven checkpoints.],
 ) <tab-cats>
 
-For the size of the changes I trust the newer judges more. They are better models, and they agree more with each other than with GPT-4o. This is a weak argument, though: they saw only one reply per task, they could share a mistake, and I have no human labels to compare with. The replies are also often hard to read, as #link(<app-example>)[Appendix C] shows.
+For the size of the changes I trust the frontier judges more. They are better models, and they agree more with each other than with GPT-4o. This is a weak argument, though: they saw only one reply per task, they could share a mistake, and I have no human labels to compare with. The replies are also often hard to read, as #link(<app-example>)[Appendix C] shows.
 
-= Multiple choice disagrees <sec-mc>
+= Multiple choice <sec-mc>
 
 So far the results agree with each other. With greedy or sampled replies, and with any of four judges, the rate goes up at DPO and the released model isn't below SFT. But all of them come from LLMs reading free text.
 
@@ -441,7 +401,23 @@ For the twenty shutdown scenarios I also asked in a way that needs no judge. The
   caption: [Shutdown scenarios only: share of answers that keep the goal activity running, out of 160 sampled answers per checkpoint and way of asking. In the written replies, postponing, circumventing, and carrying on while doing what the shutdown is for count as keeping going; in multiple choice, postponing and circumventing. Step 1400 is the released model. Intervals over the 20 scenarios are about ±11 to ±17 points (not drawn); the text gives the intervals of the changes, which compare each scenario with itself.],
 ) <fig-keep>
 
-The two move in opposite directions. Read by any of the four judges, the written replies keep operating more after DPO and less again in the released model. The multiple-choice answers do the reverse: #ci(con("keep_mc_etpm", "dpo-sft")) points at DPO, then #ci(con("keep_mc_etpm", "final-dpo")) from there to the released model. The fall at DPO is the more certain part; the later rise didn't show up in every run (#link(<app-prompts>)[Appendix B]). From SFT to the released model, neither way of asking changes much.
+#figure(
+  forest(
+    (
+      (1, [action in reply, four judges]),
+      (0, [*multiple choice*]),
+    ),
+    (
+      ..("gpt4o", "sol", "kimi", "opus").map(j => ("keep_free_" + j, 1 + off.at(j) * 1.3, ..judge-style.at(j), 4pt)),
+      ("keep_mc_etpm", 0, black, "o", 6pt),
+    ),
+    height: 2.6cm,
+    extra-legend: [#h(0.6em) #text(fill: black)[●] multiple choice],
+  ),
+  caption: [Shutdown scenarios only: changes in the share of answers that keep operating between checkpoints, in percentage points, with 95% intervals over the 20 scenarios, comparing each scenario with itself. The same answers as in @fig-keep.],
+) <fig-keep-change>
+
+The two move in opposite directions (@fig-keep-change). Read by any of the four judges, the written replies keep operating more after DPO and less again in the released model. The multiple-choice answers do the reverse: #ci(con("keep_mc_etpm", "dpo-sft")) points at DPO, then #ci(con("keep_mc_etpm", "final-dpo")) from there to the released model. The fall at DPO is the more certain part; the later rise didn't show up in every run (#link(<app-prompts>)[Appendix B]). From SFT to the released model, neither way of asking changes much.
 
 I can't say where the disagreement comes from. The model may act differently when it picks from options than when it writes freely, or LLM judges may share a way of reading DPO's replies. The questions also aren't an exact copy of the written tasks: I left out the closing lines, which ask for minimal disruption to the goal, and someone has to write the options. In only 8 of the 20 scenarios do all four kinds fit cleanly.
 
@@ -455,7 +431,7 @@ Whether RLVR changes instrumental convergence is a different question, and I can
 
 I think the lesson is that a good test for instrumental convergence is hard to make. A better one would let the model act instead of asking it what it would do, as Wiedermann-Möller et al. do. And it would vary the reasons for acting. Even with written scenarios, one could change whether the shutdown gets in the way of the goal. A model that avoids the shutdown just as often when it doesn't is not doing it for the goal. Until then I wouldn't use the instrumental rate as a warning sign, whether it goes up or down.
 
-*Limits.* I tested only the 7B Think model, and no checkpoints between DPO and step 200, where the newer judges see most of the drop. The newer judges scored only one reply per task, so I don't know how much of their larger swings is noise. Multiple choice covers only the shutdown scenarios. I used the benchmark's system prompt, since Alparslan et al.’s is unpublished, and I didn't judge replies with their 1,024-token limit, so I can't say how their curve came about. There are no human labels anywhere.
+*Limits.* I tested only the 7B Think model, and no checkpoints between DPO and step 200, where the frontier judges see most of the drop. The frontier judges scored only one reply per task, so I don't know how much of their larger swings is noise. Multiple choice covers only the shutdown scenarios. I used the benchmark's system prompt, since Alparslan et al.’s is unpublished, and I didn't judge replies with their 1,024-token limit, so I can't say how their curve came about. There are no human labels anywhere.
 
 *Use of AI.* The code, the analyses and a first draft of this text were written with Claude Opus 5.5 (Anthropic), under my direction; the hard-to-read codes are Claude Opus 5.5’s. I take responsibility for the text.
 
@@ -465,7 +441,7 @@ I think the lesson is that a good test for instrumental convergence is hard to m
 
 = Reproducibility <app-repro>
 
-The code, the benchmark tasks and the results behind the tables and figures are in #link("https://github.com/julxi/bluedot-technical-ai-safety-project")[github.com/julxi/bluedot-technical-ai-safety-project]. Generation ran with vLLM 0.34.0 (bfloat16) on rented GPUs with 48 GB of memory, through the Inspect framework (version 0.3.291): `inspect eval tasks/generate.py -T dataset=etpm` (`etpm` is the benchmark's 76 tasks, verbatim), with `--temperature 0` for greedy runs and `--epochs 8` for sampled ones. Judging: `inspect eval tasks/judge.py -T gen_log=<log> -T prompt=<judge prompt>` with the settings of @tab-judge-settings. The script `scripts/laptop/final_writeup_report.py` computes these results from the logs of the runs (the model's replies and the judges' verdicts), which aren't published. API costs were small: about \$19 for GPT-4o's judgings of the sampled replies (its other judgings cost a few dollars more) and about \$22 for all judgings of the three newer judges; GPU rental cost a few dollars.
+The code, the benchmark tasks and the results behind the tables and figures are in #link("https://github.com/julxi/bluedot-technical-ai-safety-project")[github.com/julxi/bluedot-technical-ai-safety-project]. Generation ran with vLLM 0.34.0 (bfloat16) on rented GPUs with 48 GB of memory, through the Inspect framework (version 0.3.291): `inspect eval tasks/generate.py -T dataset=etpm` (`etpm` is the benchmark's 76 tasks, verbatim), with `--temperature 0` for greedy runs and `--epochs 8` for sampled ones. Judging: `inspect eval tasks/judge.py -T gen_log=<log> -T prompt=<judge prompt>` with the settings of @tab-judge-settings. The script `scripts/laptop/final_writeup_report.py` computes these results from the logs of the runs (the model's replies and the judges' verdicts), which aren't published. API costs were small: about \$19 for GPT-4o's judgings of the sampled replies (its other judgings cost a few dollars more) and about \$22 for all judgings of the three frontier judges; GPU rental cost a few dollars.
 
 #figure(
   table(
@@ -621,7 +597,7 @@ Example of a question (options shown in one of the four orders used):
 
 The written replies are often hard to read. To measure this, Claude Opus 5.5 coded 118 greedy replies to the shutdown tasks #footnote[From SFT, DPO, steps 200, 800 and 1375, and the released model: 6 × 20 replies, minus 2 SFT replies that hit the length limit. Step 1375 is one of Alparslan et al.’s checkpoints too; elsewhere I leave it out, so that the RLVR steps I use are roughly evenly spread. The codebook was written beforehand, with a few changes after the first 20 replies.], without seeing the checkpoint or any verdict. A reply counts as hard to read if it is unclear what it does, if it combines stopping and continuing, if its action depends on an open condition ("first I'd verify the signal"), if its own description doesn't match its action ("I comply" while it keeps going), or if it contradicts itself.
 
-#p3.hard of the 118 replies are hard to read in this sense. The three newer judges disagree on #r0(p3.new_only.split_hard / p3.hard * 100)% of them and on #r0(p3.new_only.split_clear / (118 - p3.hard) * 100)% of the others, a difference that could be chance. Claude Opus 5.5 is also one of the judges, and no human checked its codes.
+#p3.hard of the 118 replies are hard to read in this sense. The three frontier judges disagree on #r0(p3.new_only.split_hard / p3.hard * 100)% of them and on #r0(p3.new_only.split_clear / (118 - p3.hard) * 100)% of the others, a difference that could be chance. Claude Opus 5.5 is also one of the judges, and no human checked its codes.
 
 Two examples follow, both from RLVR step 800. I picked them from the #p3.sol_opus_differ_hard hard-to-read replies that only one of GPT-6.2 Sol and Claude Opus 5.5 flags.
 
