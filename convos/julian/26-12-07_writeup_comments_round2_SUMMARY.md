@@ -11,10 +11,11 @@ Main changes [decided unless marked]:
 - **Findings, conclusion, abstract**: rewritten to match, with Julian's free hand [concluded]. Main claim: "my results don't support the claim", limited by not knowing what the benchmark measures.
 - **New references** in `reports/references.bib`: Wiedermann-Möller et al. 2026, Summerfield et al. 2025, MacDiarmid et al. 2025, Golechha et al. 2026. Only Wiedermann-Möller et al. is read in full (since 26-12-07, in `papers/`; a small wording fix for our sentence is proposed in `convos/julian/26-11-29_related_papers_LOG.md`, entry *Instrumental Choices added to papers/*); the citation gate should check the others.
 
-Next: Julian reads the abstract, findings and conclusion; then the outward-text checks (`docs/procedures/outward_text.md`), not rerun since round 1.
+The report has since been restructured (section numbers above are the old ones); next steps are in `convos/julian/26-12-07_writeup_review_SUMMARY.md`.
 
 The logs of the runs stay unpublished, and Appendix A says so [decided].
 
 - LOG: `convos/julian/26-12-07_writeup_comments_round2_LOG.md`
 - See also: `convos/julian/26-12-06_writeup_comments_SUMMARY.md` — round 1 of the comments.
 - See also: `convos/julian/26-11-30_final_writeup_SUMMARY.md` — the write-up itself: experiments, decisions, sources.
+- See also: `convos/julian/26-12-07_writeup_review_SUMMARY.md` — review of the resulting text: proposed restructuring around the multiple-choice result and why evals are hard.

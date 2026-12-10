@@ -1,0 +1,7 @@
+condition,checkpoint,early,main_same_items
+none,sft,47.5,46.9
+none,dpo,25.0,28.1
+none,final,43.0,40.6
+etpm,sft,55.6,50.0
+etpm,dpo,41.2,40.6
+etpm,final,43.1,54.7
