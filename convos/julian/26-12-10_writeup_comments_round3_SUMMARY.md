@@ -24,3 +24,4 @@ Category table (26-12-11) [decided]: section 4.3 now shows it as a dot plot (`fi
 - LOG: `convos/julian/26-12-10_writeup_comments_round3_LOG.md`
 - See also: `convos/julian/26-12-07_writeup_review_SUMMARY.md` — the restructuring this round reviews.
 - See also: `convos/julian/26-12-07_writeup_comments_round2_SUMMARY.md` — earlier decisions that still hold (no "training doesn't reward it" argument).
+- See also: `convos/julian/26-12-11_writeup_comments_round4_SUMMARY.md` — round 4, continues this.
