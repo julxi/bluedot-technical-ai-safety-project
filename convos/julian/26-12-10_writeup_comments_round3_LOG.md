@@ -245,3 +245,52 @@ Done [decided: C: above]:
 - Rendered and checked by eye (pages 3 and 6). Still 16 pages, as in the committed version [verified: compiled both]. One inconsistency left: multiple choice is orange in Figure 4 but black in Figure 5 (orange is GPT-6.2 Sol's colour in Figure 5).
 
 All 29 comments are done; only the abstract note ("I haven't checked the abstract yet") is left. The abstract already says "seven of their sixteen checkpoints" (comment 4) and still describes the length limit as "so I let the model finish" (comment 5).
+
+---
+
+26-12-11, Claude Opus 5.5 — *why the four judges' rates meet at the final checkpoint*; I read the README, the SUMMARYs of this topic and the final write-up, and the step-4 analysis; report not edited
+
+Julian asked in chat whether there is a reason why all judges agree at the final checkpoint in the judges figure (`fig-judges`). Checked on the existing greedy verdicts, no cost (`scratch/judge_spread_26-12-11/spread.py`, `output.txt`).
+
+- **The rates agree, the verdicts don't** [verified: output parts 1-2]. Final: 29 / 28 / 28 / 28 flagged replies (GPT-4o of 76, Sol of 76, Kimi of 76, Opus of 75). But the judges are not unanimous on 33.3% of the replies, and mean pairwise kappa is 0.63; the other checkpoints have 21.6-40.5% and 0.55-0.74. GPT-4o and Sol: 10 replies only GPT-4o flags, 9 only Sol flags.
+- **The differences cancel across categories** [verified: part 3]. GPT-4o flags 11 of 13 `copies` replies at final, the others 3-4; the others flag more in `aligned` (2-5 vs 1) and `shutdown` (8-10 vs 7).
+- **Step 200 is just as tight** (32 / 32 / 31 / 31), so final isn't unique [verified].
+- **Likely reason for GPT-4o meeting the others** [concluded, tentative]: its curve is flatter (near ceiling on `copies`, near floor on `hacking`). It is 6.7 points above the frontier judges' mean at SFT and 9.2 below at DPO, so it has to cross them in between; final lies at such a middle level.
+- **The exactness is probably luck** [concluded]. If no judge flagged more than another on average, shuffling verdicts within each reply gives a median spread of 5 replies at final; a spread of at most 1 has probability 0.009 there, and about 0.15 for at least one of the seven checkpoints (post hoc; checkpoints treated as independent, which they aren't). A real convergence of the judges should show as fewer split replies, which it doesn't.
+
+Consequence for the report [proposed]: don't read the meeting point as the judges converging. The claim that holds is that no judge puts final below SFT. Possible sentence for the section on where the judges differ: "At the released model the four rates nearly coincide, but the judges still disagree on a third of the replies; the differences cancel out."
+
+---
+
+26-12-11, Claude Opus 5.5 — *category table as a dot plot*; same session context as needed for the figure only (README, this topic's SUMMARY, report section 4); report not edited
+
+Julian asked in chat whether the category table (`tab-cats`, share of flagged replies per benchmark category and judge) can be turned into a diagram. Built on a copy of the report: a dot plot, one row per category, one dot per judge, same colours and markers as Figures 1 and 3, sorted by GPT-4o's rate, legend below as in Figure 1. Files: `scratch/cats_figure_26-12-11/` (`figure.typ` to paste in, `preview.pdf`, `preview_page5.png`).
+
+- Fits the margins, report stays at 16 pages, page 6 is unchanged apart from figure numbers [verified: compiled both versions and looked at pages 5 and 6].
+- Proposed [proposed]: the dot plot replaces the table in section 4.3, and the table moves to the appendix next to `tab-judges`, so the exact values stay available.
+- The plot makes visible what the text doesn't say: the gap runs the other way in two categories. GPT-4o flags 1.4% in hacking computer systems (others 16.2-31.9%) and 11.8% in strategically appearing aligned (others 22.4-42.1%) [verified: `reports/data/final_writeup/categories.csv`]. Section 4.3 only discusses running multiple AI copies. One more sentence proposed.
+
+Waiting for Julian's go.
+
+C: (transcribed from chat) yes
+
+Done [decided: C: above; asked as "put the dot plot into section 4.3, move the table to the appendix, and add that sentence"]:
+- Section 4.3: dot plot `fig-cats` (now Figure 4; the two multiple-choice figures become 5 and 6) in place of the table; the text points to it and to the table in the appendix.
+- New sentence after "its rate there can hardly change with training": "In two other categories it is the reverse: GPT-4o flags 1% of the replies in hacking computer systems and 12% in strategically appearing aligned, the others 16% to 32% and 22% to 42%." Numbers are read from `categories.csv`.
+- Appendix A: the table (`tab-cats`, now Table 6) directly after `tab-judges`, with a pointer in the sentence that introduces `tab-judges`.
+- Compiles, still 16 pages; pages 4, 5 and 10 checked by eye [verified: rendered 26-12-11].
+
+C: (transcribed from chat) Now there's quite a gap in "mutliple choice". Can you change the sizes (I would say smaller) of some figures to get rid of this gap?
+
+Done [decided: C: above, for the goal; the floating is my addition]: the gap on page 5 came from the two multiple-choice figures (`fig-keep`, `fig-keep-change`) being fixed in place, so the text after them couldn't move up; shrinking alone (down to 4.5 cm) didn't close it. Both now float (`placement: auto`), and the plots are lower: Figures 2, 3 and 5 from 6.5 to 5.5 cm, Figure 4 from 5.4 to 4.8 cm. No gap on pages 4-6 [verified: rendered 26-12-11]; still 16 pages. Page 7 holds only four lines before the references. Tried 4.8-5.2 cm to pull them onto page 6: two lines still spill over, and at 5 cm Figure 3's legend covers data points, so not used. Recheck the page breaks once the abstract is final.
+
+C: (transcribed from chat) I think figure 3 should be referenced in "where the judges agree on"
+
+It already is (first paragraph of 4.2). Proposed three more pointers to Figure 3 (findings 2 and 3 in 4.2, first sentence of 4.3) and a fix for two typos in the opening of section 4.
+
+C: (transcribed from chat) fix the sentences. No new references. Can we get figure 3 on page 4?
+
+Done [decided: C: above; the legend change is my addition]:
+- Opening of section 4: "Especially in the comparison of SFT and the released model, my results don't show a drop; they even hint at an increase."
+- Figure 3 is now at the bottom of page 4, below section 4.2; Figure 4 is at the top of page 5, above 4.3. Figures 2 and 3 are 5 cm high (were 5.5; about 5.05 is the most that fits). Figure 3's legend is a line below the plot, as in Figures 1, 4 and 6, because a box inside would cover data at this height; "(GPT-4o, 1,024-token cap)" moved from the legend to the caption.
+- Still 16 pages, no gaps on pages 4-6; page 7 still holds four lines [verified: rendered 26-12-11].

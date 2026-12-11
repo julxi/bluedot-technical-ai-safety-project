@@ -1,6 +1,6 @@
 # SUMMARY: Julian's comments on the write-up, round 3
 
-**Last updated:** 26-12-10 (all 29 comments done; the abstract is next)
+**Last updated:** 26-12-11 (all 29 comments done; the abstract is next; note on the judges figure added; category table now a dot plot)
 
 Julian added a third round of `//` comments to `reports/rlvr_ic_critique.typ` (29 comments plus "I haven't checked the abstract yet"). We go through them one at a time, top to bottom, abstract last. The report is changed only after Julian's go for that particular change [decided].
 
@@ -11,11 +11,15 @@ Done, each with Julian's go [decided]:
 - Section 3: 3.1 gives the cut-off breakdown (66 in reasoning, 9 in answer, 1 complete) and derives "nothing to judge in 66 of 76"; 3.2 opening reworded and the list announced; greedy decoding is "not deterministic in practice", citing Yuan et al. 2025 (abstract only), and doesn't show the range of replies; 3.3: never-flagging judge "on Alparslan et al.'s results".
 - "Newer judges" are now "frontier judges", named in 3.3.
 - Section titles (set A): 2 "What a test for instrumental convergence can show", 3 "Setup, and where it departs from Alparslan et al.", 4 "Written replies", 5 "Multiple choice".
-- Figure 1 split: score rows only in Figure 1; shutdown rows (action in reply, multiple choice) in a new Figure 5 in section 5, drawn by a shared `forest` helper.
+- Figure 1 split: score rows only in Figure 1; shutdown rows (action in reply, multiple choice) in a new figure in section 5 (now Figure 6), drawn by a shared `forest` helper.
 
 New references in `reports/references.bib`: `schlatter2026`, `yuan2025`. Five entries are now uncited (still in the file).
 
-Open: the abstract (still says "seven of their sixteen checkpoints" and "so I let the model finish"); multiple choice is orange in Figure 4 but black in Figure 5.
+Open: the abstract (still says "seven of their sixteen checkpoints" and "so I let the model finish"); multiple choice is orange in Figure 5 but black in Figure 6.
+
+Judges figure, final checkpoint (26-12-11, Julian's question): the four rates nearly coincide (36.8-38.2%), but the judges still split on 33.3% of the replies there, as at other checkpoints; the differences cancel across categories (GPT-4o flags more `copies`, the others more `aligned` and `shutdown`) [verified: `scratch/judge_spread_26-12-11/output.txt`]. Probably mostly coincidence, not judges converging [concluded]. One sentence for the report proposed, not edited in.
+
+Category table (26-12-11) [decided]: section 4.3 now shows it as a dot plot (`fig-cats`, Figure 4); the table with the exact values moved to Appendix A (`tab-cats`). New sentence in 4.3: in hacking computer systems and strategically appearing aligned, GPT-4o flags fewer replies than the frontier judges, the reverse of running multiple AI copies. Layout: Figures 2-5 made lower and the multiple-choice figures float, to close a gap on page 5; Figure 3 sits at the bottom of page 4 at Julian's request (Figures 2 and 3 at 5 cm, about the most that fits; Figure 3's legend is a line below the plot). Page 7 holds only four lines; recheck the page breaks once the abstract is final.
 
 - LOG: `convos/julian/26-12-10_writeup_comments_round3_LOG.md`
 - See also: `convos/julian/26-12-07_writeup_review_SUMMARY.md` — the restructuring this round reviews.
