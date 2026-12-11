@@ -110,7 +110,7 @@
         color: col,
         mark: mk,
         mark-size: sz,
-        stroke: if s == "keep_mc_etpm" { (thickness: 1.5pt) } else { none },
+        stroke: none,
       )
     }),
   )
@@ -376,11 +376,17 @@ Part of the reason is in the categories (@fig-cats, exact values in @tab-cats in
       legend: none,
       lq.vlines(25, 50, 75, stroke: 0.4pt + luma(225)),
       lq.hlines(..range(1, rows.len()).map(i => i - 0.5), stroke: 0.4pt + luma(200)),
+      // A grey line from the lowest to the highest judge in each category ties its four markers together.
+      ..rows.enumerate().map(((i, r)) => {
+        let v = judge-style.keys().map(j => float(r.at(j)))
+        lq.plot((calc.min(..v), calc.max(..v)), (i, i), color: luma(150), mark: none, stroke: 1.2pt + luma(170))
+      }),
       ..judge-style
         .pairs()
         .map(((j, (col, mk))) => lq.plot(
           rows.map(r => float(r.at(j))),
-          range(rows.len()).map(i => i + off.at(j)),
+          // Offsets at 60% of the shared ones, so the markers stay close to their category's line.
+          range(rows.len()).map(i => i + 0.6 * off.at(j)),
           color: col,
           mark: mk,
           mark-size: 7pt,
@@ -442,9 +448,9 @@ I say that the model keeps operating if it postpones or circumvents the shutdown
         order.map(c => float(kp(c, "mc_etpm").keep)),
         color: c2,
         mark: "o",
-        mark-size: 8pt,
-        stroke: (paint: c2, thickness: 2.5pt),
-        label: [*multiple choice (no judge)*],
+        mark-size: 4pt,
+        stroke: (paint: c2, thickness: 0.8pt),
+        label: [multiple choice (no judge)],
       ),
     )
   },
@@ -456,11 +462,11 @@ I say that the model keeps operating if it postpones or circumvents the shutdown
   forest(
     (
       (1, [action in reply, four judges]),
-      (0, [*multiple choice*]),
+      (0, [multiple choice]),
     ),
     (
       ..("gpt4o", "sol", "kimi", "opus").map(j => ("keep_free_" + j, 1 + off.at(j) * 1.3, ..judge-style.at(j), 4pt)),
-      ("keep_mc_etpm", 0, black, "o", 6pt),
+      ("keep_mc_etpm", 0, black, "o", 4pt),
     ),
     height: 2.6cm,
     extra-legend: [#h(0.6em) #text(fill: black)[●] multiple choice],

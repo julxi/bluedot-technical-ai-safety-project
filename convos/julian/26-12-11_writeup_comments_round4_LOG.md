@@ -673,3 +673,49 @@ Fixes 1 and 3-8 in the report [decided: C: above]; fix 2 ("leave open" instead o
 `reports/rlvr_ic_critique.pdf` rebuilt, 16 pages; every change of groups B and C checked in the PDF text [verified]. All findings of the outward-text checks are now handled (A fixed, B1, B2, B4, B5 in, B3 dropped, C in except fix 2).
 
 Open [proposed]: whether to rerun a short outward-text read on the changed passages (they were written after the checks); the repository link in Appendix A is still unchecked.
+
+---
+
+C: (transcribed from chat) can you unbold mc in figure 5 and 6?
+
+---
+
+26-12-11, Claude Opus 5.5 — *multiple choice unbolded in Figures 5 and 6*
+
+Bold removed from "multiple choice (no judge)" (legend of Figure 5) and "multiple choice" (row label of Figure 6) [decided: C: above]. The multiple-choice line in Figure 5 stays thicker and in its own colour. PDF rebuilt, 16 pages.
+
+---
+
+C: (transcribed from chat) the stroke should also not be thicker
+
+---
+
+26-12-11, Claude Opus 5.5 — *multiple-choice line in Figure 5 at normal thickness*
+
+Line thickness of the multiple-choice series in Figure 5 from 2.5 pt to 0.8 pt, as for the judges [decided: C: above]. Its markers stay larger (8 pt against 4 pt) and in their own colour. PDF rebuilt, 16 pages.
+
+---
+
+C: (transcribed from chat) yes, also in figure 6
+
+---
+
+26-12-11, Claude Opus 5.5 — *multiple-choice markers at normal size in Figures 5 and 6*
+
+Marker size of the multiple-choice series 4 pt like the judges' markers: Figure 5 from 8 pt, Figure 6 from 6 pt [decided: C: above]. Multiple choice is now set apart only by its colour (Figure 5) and black (Figure 6). PDF rebuilt, 16 pages.
+
+Also, unasked but in the same spirit (Julian didn't want the thicker line in Figure 5): the multiple-choice interval line in Figure 6 was drawn at 1.5 pt and is now as thin as the judges' lines. PDF rebuilt again, 16 pages; page 6 checked by eye as an image [verified].
+
+---
+
+C: (transcribed from chat) I find figure 4 a bit hard to read. The markers of one category can be confused to belong to another categoy if ones not careful
+
+---
+
+26-12-11, Claude Opus 5.5 — *Figure 4: markers tied to their category*
+
+Cause: the four markers of a category were spread over most of its band (vertical offsets ±0.27 of a row), so the outer ones sat nearly as close to the next category's line as to their own. Changed in Figure 4 only [proposed, done since it is easy to undo; checked by eye as an image]:
+- a grey line in each category from the lowest to the highest judge, at the category's height, which ties its four markers together;
+- vertical offsets at 60% of the shared ones (±0.16 of a row), so the markers stay near their line. The shared offsets (`off`, also used by Figures 1 and 6) are unchanged.
+
+PDF rebuilt, 16 pages.
