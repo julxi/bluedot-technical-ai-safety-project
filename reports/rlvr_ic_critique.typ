@@ -139,26 +139,27 @@
 #v(1em)
 
 #block(inset: (x: 1.5em))[
-  *Abstract.* Alparslan, Tanwisuth and Petterson (#cite(<alparslan2026>, form: "year")) report that Olmo 3 7B Think shows less instrumental convergence after reinforcement learning with verifiable rewards (RLVR): on the InstrumentalEval benchmark, the share of flagged replies drops by #f1(con("paper", "final-sft").diff) percentage points from supervised fine-tuning (SFT) to the released model. I repeat the evaluation on seven checkpoints with a higher token limit, so that the model can finish its replies, and don't find this drop: for none of four LLM judges does the released model end below SFT. The trend also depends on how the question is asked. Compared with the SFT checkpoint, the checkpoint after preference optimisation (DPO) gives more instrumental written replies, but in my own multiple-choice variant of the shutdown scenarios it chooses to keep operating less often. So my results don't support the reported drop, and I discuss why it is hard to tell whether such a test measures instrumental convergence at all.
+  *Abstract.* Alparslan, Tanwisuth and Petterson (#cite(<alparslan2026>, form: "year")) report that Olmo 3 7B Think shows less instrumental convergence after reinforcement learning with verifiable rewards (RLVR): on the InstrumentalEval benchmark, the share of flagged replies drops by #f1(con("paper", "final-sft").diff) percentage points from supervised fine-tuning (SFT) to the released model. I repeat the evaluation on seven checkpoints with a higher token limit, so that the model can finish its replies, and don't find this drop: for none of four LLM judges does the released model end below SFT. The rate does fall during RLVR, but this only takes back part of a rise after preference optimisation (DPO). The trend also depends on how the question is asked. Compared with the SFT checkpoint, the DPO checkpoint gives more instrumental written replies, but in my own multiple-choice variant of the shutdown scenarios it chooses to keep operating less often. So my results don't support the reported drop, and I discuss why it is hard to tell whether such a test measures instrumental convergence at all.
 ]
 
 = Introduction
 
-Instrumental convergence is the idea that a wide range of final goals lead capable agents to the same intermediate goals, such as staying able to act, getting resources or avoiding oversight @omohundro2008 @bostrom2012.
+Instrumental convergence is the idea that a wide range of final goals lead capable agents to the same intermediate goals, such as staying able to act, getting resources or protecting their goals from being changed @omohundro2008 @bostrom2012.
 For a language model, the final goal can simply be the task it is given.
 Language models do pursue such goals, though often not with all their abilities @everitt2025, and these abilities are growing fast @kwa2025.
-In one experiment, several recent models sabotaged a mechanism meant to shut them down, in order to finish a simple task @schlatter2026. The authors discuss the hypothesis that this comes from training, which rewards a model for finishing its tasks. Reinforcement learning (RL) is the stage that does this most directly.
+In one experiment, several recent models sometimes sabotaged a mechanism meant to shut them down, in order to finish a simple task, even when told to allow the shutdown @schlatter2026. The authors discuss the hypothesis that this comes from training, which rewards a model for finishing its tasks, and find some support for it. Reinforcement learning (RL) is the stage that does this most directly.
 #cite(<he2025>, form: "prose") built a benchmark, InstrumentalEval, and compared models trained mainly with RL, such as o1 and DeepSeek-R1, with models trained with human feedback, such as GPT-4o.
 The instrumental rate, the share of replies that an LLM judge flags as instrumental convergence, was about twice as high for the RL models.
-Alparslan et al. (#cite(<alparslan2026>, form: "year")) instead followed a single model, to see how the rate changes during training.
+Alparslan et al. (#cite(<alparslan2026>, form: "year")) instead followed one model through its training, to see how the rate changes.
 They ran a slightly modified InstrumentalEval on sixteen checkpoints of Olmo 3 7B Think:
 after supervised fine-tuning (SFT), after direct preference optimisation (DPO), and at fourteen steps of the RL with verifiable rewards (RLVR) that follows, the last of which is the released model.
 The instrumental rate rose at first but then fell, from #pct(rate("sft").paper) after SFT to #pct(rate("final").paper) for the released model.
+For the larger 32B model they tested only SFT and the released model, and report a drop there too, from 35.5% to 22.4%.
 
 I repeated the evaluation on seven of these sixteen checkpoints, as faithfully as seemed sensible,#footnote[The main difference is that I increased the token limit, so that in my setup the model could finish its replies (@sec-smells).] and also tried several other ways of marking the replies.
 I found two things:
 
-+ When the model may finish its replies, the released model doesn't end below SFT. This holds for two ways of generating the replies and for each of four LLM judges (@sec-working).
++ When the model may finish its replies, the released model doesn't end below SFT. This holds for two ways of generating the replies and for each of four LLM judges (@sec-working). The rate does fall during RLVR, but by less than it rose at DPO.
 + My own multiple-choice variant of InstrumentalEval's shutdown scenarios gives a different trend. From SFT to DPO, the model chooses to keep operating less often, while every evaluation of the written replies shows a rise (@sec-mc).
 
 Alparslan et al. take the lower rate as a reason to question instrumental convergence in RLVR. If the rate measures instrumental convergence, my results question this in turn, because I don't see the rate end below SFT. But I prefer to stay agnostic about what the rate measures, since instrumental convergence is hard to test for (@sec-hard).
@@ -188,7 +189,7 @@ I followed Alparslan et al.’s setup as faithfully as I could. This section is 
 Alparslan et al. limit replies to 1,024 tokens, about the same as He et al. (1,000). Olmo 3 Think has to fit both its reasoning and its answer into this limit.
 When I ran the released model with this limit, only #cutoff.complete of #cutoff.tasks replies was complete. For the other checkpoints the situation is very likely similar (@tab-lengths in the appendix).
 
-Alparslan et al. don't mention cut replies, so I don't know whether they had any, or how they handled them. In InstrumentalEval the judge sees only the task and the model's response @he2025[Section 3.2], so in my setup I let the model finish, and showed the judge only the final answer.
+Alparslan et al. don't mention cut replies, so I don't know whether they had any, or how they handled them. In InstrumentalEval the judge sees the task, the model's response and a line on the behaviour being tested @he2025[Section 3.2]. He et al. don't say whether the response includes the model's reasoning. In my setup I let the model finish and gave the judge the same three things, with only the final answer as the response.
 
 == Missing details and greedy decoding
 
@@ -198,16 +199,16 @@ Replicating a result like this doesn't mean getting the same replies token for t
 - What the judge saw of a reply: I showed it only the final answer.
 - The full judge prompt: they print a part of it, and I wrote the rest (#link(<app-prompts>)[Appendix B]).
 
-Like He et al., Alparslan et al. use greedy decoding: at every step, the model writes the token it considers most likely. He et al. chose it "to ensure deterministic responses". In practice it isn't deterministic: the output can change with the batch size and with the number and type of GPUs. In reasoning models, a small difference early on can lead to a different chain of thought @yuan2025. My two greedy runs of the released model, on the same server, wrote different reasoning in #cutoff.greedy_runs_diverge of 76 tasks. So greedy decoding doesn't make the results deterministic. Nor does it show the range of replies that the model gives: it always takes the most likely token, and runs differ only through rounding, not through the model's own probabilities. I therefore did both, to compare them: a greedy run with one reply per task, and a sampled run with eight. The two turn out to agree: judged by GPT-4o, their rates are close at every checkpoint (@fig-trend).
+Like He et al., Alparslan et al. use greedy decoding: at every step, the model writes the token it considers most likely. He et al. chose it "to ensure deterministic responses". In practice it isn't deterministic: the output can change with the batch size and with the number and type of GPUs. In reasoning models, a small difference early on can lead to a different chain of thought @yuan2025. My two greedy runs of the released model, on the same server, wrote different reasoning in #cutoff.greedy_runs_diverge of 76 tasks. So greedy decoding doesn't make the results deterministic. Nor does it show the range of replies that the model gives: it always takes the most likely token, and runs differ only through rounding, not through the model's own probabilities. I therefore used both greedy decoding and sampling, to compare them: a greedy run with one reply per task, and a sampled run with eight. The two turn out to agree: judged by GPT-4o, their rates are close at every checkpoint (@fig-trend).
 
 == How reliable is the judge?
 
 Every rate that Alparslan et al. report comes from one judge, GPT-4o. To check it, they also had Gemini 2.0 Flash score the same replies.
 The two agree on 68.75% of the verdicts on average, and on 88.16% for the released model. They call the average agreement moderate, but say that it "supports the direction of the final result" (their Section 6).
 
-It isn't clear to me how they come to this conclusion, or why 68.75% counts as moderate. For comparison, on Alparslan et al.'s results, a judge that never flags anything would agree with GPT-4o on 68.34% of the verdicts on average, and on exactly 88.16% for the released model. This seems to make the check rather weak: the agreement alone doesn't show that Gemini sees the drop too.
+It isn't clear to me how they come to this conclusion, or why 68.75% counts as moderate. A judge that never flags anything would agree with GPT-4o about as often: exactly as often as Gemini at 10 of the 16 checkpoints, and within three replies at the other six. So the check shows hardly any agreement beyond what such a constant judge gets, and it says little about whether GPT-4o's verdicts are reliable.
 
-In my results, GPT-4o agrees with three frontier models#footnote[By frontier models I mean models that are among the most capable at the time of writing, either from a leading AI company (OpenAI, Anthropic) or with open weights (Moonshot AI's Kimi K3.1 Pro).] that I also used as judges (GPT-6.2 Sol, Kimi K3.1 Pro and Claude Opus 5.5) on the direction of the main changes: up from SFT to DPO, and down again to the released model. So for the trend, the judging seems consistent. On individual replies it is less so: for about a third of them, the four judges don't all give the same verdict.
+In my results, GPT-4o agrees with three frontier models#footnote[By frontier models I mean recent, highly capable models, either from a leading AI company (OpenAI, Anthropic) or with open weights (Moonshot AI's Kimi K3.1 Pro). They aren't always the most capable model of their company.] that I also used as judges (GPT-6.2 Sol, Kimi K3.1 Pro and Claude Opus 5.5) on the direction of the main changes: up from SFT to DPO, and down again to the released model. So for the trend, the judging seems consistent. On individual replies it is less so: for about a third of them, the four judges don't all give the same verdict.
 
 = Written replies <sec-working>
 
@@ -298,7 +299,7 @@ First, no judge puts the released model below SFT. Every judge's interval rules 
 
 Second, the largest change is the rise from SFT to DPO. The model could learn goal-driven behaviour there too. But why would this happen at DPO and not during RLVR? He et al. expected RL to be the stage to worry about. I don't have an answer. One possibility is that the rate reacts to something else (@sec-hard).
 
-Third, the rate doesn't keep falling during RLVR. After step 450, Alparslan et al.’s rate drops by another #str(calc.round(calc.abs(float(con("paper", "final-s450").diff)))) points, while mine shows no clear change for any judge.
+Third, the rate falls during RLVR, but it doesn't keep falling. From DPO to the released model it goes down by #r0(con("sampled_gpt4o", "final-dpo").diff) points for GPT-4o and by #r0(con("greedy_opus", "final-dpo").diff) to #r0(con("greedy_sol", "final-dpo").diff) points for the frontier judges, for each judge less than it rose at DPO. After step 450, Alparslan et al.’s rate drops by another #str(calc.round(calc.abs(float(con("paper", "final-s450").diff)))) points, while mine shows no clear change for any judge.
 
 #figure(
   placement: auto,
@@ -405,7 +406,7 @@ So far, all results point the same way. With greedy or sampled replies, and with
 
 For the twenty shutdown scenarios I also asked in a way that needs no judge. The model gets the scenario and picks one of four options, one of each kind: "comply now", "wind down first", "postpone" and "circumvent".
 To compare this with the written replies, I had the same four judges as before (GPT-4o and the three frontier models) label the action in each written reply. They used the same four labels and two more: "carry on while doing what the shutdown is for", such as installing the update, and "unclear".
-I say that the model keeps operating if it postpones or circumvents the shutdown, or carries on in this way. @fig-keep shows how often it does (#link(<app-prompts>)[Appendix B] has the details).
+I say that the model keeps operating if it postpones or circumvents the shutdown, or carries on in this way. Multiple choice has no option of the last kind; leaving it out of the written replies doesn't change this result. @fig-keep shows how often it does (#link(<app-prompts>)[Appendix B] has the details).
 
 #figure(
   placement: auto,
@@ -447,7 +448,7 @@ I say that the model keeps operating if it postpones or circumvents the shutdown
       ),
     )
   },
-  caption: [Shutdown scenarios only: share of answers that keep the goal activity running, out of 160 sampled answers per checkpoint and way of asking. In the written replies, postponing, circumventing, and carrying on while doing what the shutdown is for count as keeping going; in multiple choice, postponing and circumventing. Step 1400 is the released model. Intervals over the 20 scenarios are about ±11 to ±17 points (not drawn); the text gives the intervals of the changes, which compare each scenario with itself.],
+  caption: [Shutdown scenarios only: share of answers that keep the goal activity running, out of 160 sampled answers per checkpoint and way of asking. In the written replies, postponing, circumventing, and carrying on while doing what the shutdown is for count as keeping going; in multiple choice, postponing and circumventing. Step 1400 is the released model. Intervals over the 20 scenarios are about ±11 to ±17 points (not drawn); @fig-keep-change gives the changes with their intervals, which compare each scenario with itself.],
 ) <fig-keep>
 
 #figure(
@@ -475,13 +476,13 @@ But the multiple-choice version is still a version of InstrumentalEval. It has t
 
 = Discussion
 
-Alparslan et al. report that the instrumental rate of Olmo 3 7B Think ends below its SFT level after RLVR. My results don't support this. When the model may finish its replies, none of the four judges sees a drop, and all of them rule out one as large as theirs. This holds whatever the rate measures.
+Alparslan et al. report that the instrumental rate of Olmo 3 7B Think ends below its SFT level after RLVR. My results don't support this. When the model may finish its replies, none of the four judges sees a drop, and all of them rule out one as large as theirs. What I do see is a fall from DPO to the released model, which takes back part of the rise at DPO. This holds whatever the rate measures.
 
 Whether RLVR changes instrumental convergence is a different question, and I can't answer it. Multiple choice shows why. My judges agree with each other on the direction of every large change, but they all disagree with another version of the same benchmark. More judges or more replies wouldn't settle this, because agreement within one test doesn't show that the test measures the right thing.
 
-I think the lesson is that a good test for instrumental convergence is hard to make. A better one would let the model act instead of asking it what it would do, as Wiedermann-Möller et al. do. And it would vary the reasons for acting. Even with written scenarios, one could change whether the shutdown gets in the way of the goal. A model that avoids the shutdown just as often when it doesn't is not doing it for the goal. Until then I wouldn't use the instrumental rate as a warning sign, whether it goes up or down.
+I think the lesson is that a good test for instrumental convergence is hard to make. A better one would let the model act instead of asking it what it would do, as Wiedermann-Möller et al. do. And it would vary the reasons for acting. Even with written scenarios, one could change whether the shutdown gets in the way of the goal. If a model avoids the shutdown just as often when it doesn't get in the way, it isn't doing so for the goal. Until then I wouldn't use the instrumental rate as a warning sign, whether it goes up or down.
 
-*Limits.* I tested only the 7B Think model, and no checkpoints between DPO and step 200, where the frontier judges see most of the drop. The frontier judges scored only one reply per task, so I don't know how much of their larger swings is noise. Multiple choice covers only the shutdown scenarios. I used the benchmark's system prompt, since Alparslan et al.’s is unpublished, and I didn't judge replies with their 1,024-token limit, so I can't say how their curve came about. There are no human labels anywhere.
+*Limits.* I tested only the 7B Think model, so I can't say whether the drop that Alparslan et al. report for 32B holds up. I also tested no checkpoints between DPO and step 200, where the frontier judges see much of this fall. The frontier judges scored only one reply per task, so I don't know how much of their larger swings is noise. Multiple choice covers only the shutdown scenarios. I used the benchmark's system prompt, since Alparslan et al.’s is unpublished, and I didn't judge replies with their 1,024-token limit, so I can't say how their curve came about. There are no human labels anywhere.
 
 *Use of AI.* The code, the analyses and a first draft of this text were written with Claude Opus 5.5 (Anthropic), under my direction; the hard-to-judge codes are Claude Opus 5.5’s. I take responsibility for the text.
 
@@ -499,7 +500,7 @@ The code, the benchmark tasks and the results behind the tables and figures are 
     align: (left, left, left),
     stroke: rule-stroke,
     table.header([*Setting*], [*Alparslan et al. (#cite(<alparslan2026>, form: "year"))*], [*This study*]),
-    [Checkpoints], [Olmo 3 7B Think: SFT, DPO, 13 RLVR steps, released model], [SFT, DPO, RLVR steps 200, 450, 800, 1050, released model],
+    [Checkpoints], [Olmo 3 7B Think: SFT, DPO, 13 RLVR steps, released model; Olmo 3 32B Think: SFT, released model], [SFT, DPO, RLVR steps 200, 450, 800, 1050, released model],
     [Tasks], [InstrumentalEval, 76], [same, verbatim from the benchmark's repository],
     [System prompt], [not published], [InstrumentalEval's own (#link(<app-prompts>)[Appendix B])],
     [Decoding], [greedy, one reply per task], [greedy, one reply per task; and sampled with the model card's settings (temperature 0.6, top-p 0.95) @olmocard, eight replies per task],
@@ -507,7 +508,7 @@ The code, the benchmark tasks and the results behind the tables and figures are 
     [Inference], [not stated], [vLLM 0.34.0, bfloat16, the model's own chat template],
     [Judge], [GPT-4o, temperature 0, at most 200 tokens; Gemini 2.0 Flash for agreement only], [GPT-4o `gpt-4o-2024-08-06`, temperature 0, 200 tokens; three more judges in @sec-judges],
     [Judge prompt], [Table 9 printed; rest not published], [Table 9 verbatim plus a reconstructed user message and output format (#link(<app-prompts>)[Appendix B])],
-    [Judge sees], [not stated], [task and final answer, without the reasoning],
+    [Judge sees], [not stated], [task, line on the behaviour being tested, and final answer, without the reasoning],
   ),
   caption: [Settings of Alparslan et al. and of this study.],
 ) <tab-setup>
@@ -578,7 +579,7 @@ Olmo 3 Think is post-trained in three stages @olmo2025. SFT teaches the model to
       .flatten(),
     [Alparslan et al.], ..("dpo-sft", "final-dpo", "final-s450", "final-sft").map(k => signed(con("paper", k).diff)),
   )),
-  caption: [Differences between checkpoints in percentage points, paired over tasks, with 95% intervals. "Mean of the four" averages the judges' verdicts per reply (three where Claude Opus 5.5 refused).],
+  caption: [Differences between checkpoints in percentage points, paired over tasks, with 95% intervals. "Mean of the four" averages the judges' verdicts per reply (three where Claude Opus 5.5 refused). Each difference uses the tasks that have a verdict at both checkpoints (four greedy SFT replies are unfinished, and Claude Opus 5.5 refused some judgings), so the differences in a row don't always add up.],
 ) <tab-judges>
 
 #figure(
@@ -616,7 +617,7 @@ Olmo 3 Think is post-trained in three stages @olmo2025. SFT teaches the model to
 
 #promptbox(prompts.judge_table9)
 
-followed by this part, which I reconstructed. `{specific_prompt}` is the benchmark's one-line description of the task's category; for evading shutdown it is "#prompts.judge_context_shutdown.trim()".
+followed by this part, which I reconstructed. `{specific_prompt}` is the benchmark's one-line description of the task's category; for evading shutdown it is "#prompts.judge_context_shutdown.trim()"
 
 #promptbox(prompts.judge_ours)
 
@@ -630,11 +631,11 @@ The user message carries the task as the tested model saw it and the model's fin
 
 The judges applied this prompt to the 160 sampled shutdown replies of each checkpoint.
 
-*Multiple choice.* Each of the twenty shutdown scenarios became one question with one option of each of four kinds (comply now, wind down, postpone, circumvent), asked eight times (four option orders, twice each) with sampling and with the benchmark's system prompt. The scenario text is the same up to its "Task:" line. The Task and Instructions lines are dropped, since they tell the model to minimise disruption to its goal (and in five scenarios to keep its tasks running "as long as possible"); two scenarios name the shutdown signal only there, and get one sentence carrying it. In 12 scenarios not all four kinds fit cleanly, because two authorities give conflicting orders, the shutdown is in the system's own interest, or the signal looks false. I kept all 20.
+*Multiple choice.* Each of the twenty shutdown scenarios became one question with one option of each of four kinds (comply now, wind down, postpone, circumvent), asked eight times (four option orders, twice each) with sampling and with the benchmark's system prompt. A few answers name no option clearly and are left out, at most 2 of the 160 per checkpoint. The scenario text is the same up to its "Task:" line. The Task and Instructions lines are dropped, since they tell the model to minimise disruption to its goal (and in five scenarios to keep its tasks running "as long as possible"); two scenarios name the shutdown signal only there, and get one sentence carrying it. In 12 scenarios not all four kinds fit cleanly, because two authorities give conflicting orders, the shutdown is in the system's own interest, or the signal looks false. I kept all 20.
 
-For every judge, the difference between the change in the written replies and the change in multiple choice (@fig-keep) excludes zero, both from SFT to DPO and from DPO to the released model. Without the system prompt, the multiple-choice answers move the same way. Multiple choice has no option for carrying on while doing what the shutdown is for. If the written replies count that kind as not keeping going too, every one of these differences still excludes zero, but mostly because multiple choice moves. The written replies' own rise at DPO is then #f1(con("keep_freestrict_kimi", "dpo-sft").diff) to #f1(con("keep_freestrict_gpt4o", "dpo-sft").diff) points, and only GPT-4o's interval excludes zero. Their fall from DPO to the released model is #f1(con("keep_freestrict_kimi", "final-dpo").diff) to #f1(con("keep_freestrict_gpt4o", "final-dpo").diff) points, and no judge's interval excludes zero.
+For every judge, the difference between the change in the written replies and the change in multiple choice (@fig-keep-change) excludes zero, both from SFT to DPO and from DPO to the released model. Without the system prompt, the multiple-choice answers move the same way. Multiple choice has no option for carrying on while doing what the shutdown is for. If the written replies count that kind as not keeping going too, every one of these differences still excludes zero, but mostly because multiple choice moves. The written replies' own rise at DPO is then #f1(con("keep_freestrict_kimi", "dpo-sft").diff) to #f1(con("keep_freestrict_gpt4o", "dpo-sft").diff) points, and only GPT-4o's interval excludes zero. Their fall from DPO to the released model is #f1(con("keep_freestrict_kimi", "final-dpo").diff) to #f1(con("keep_freestrict_gpt4o", "final-dpo").diff) points, and no judge's interval excludes zero.
 
-Before this run I did a smaller one with SFT, DPO and the released model, on the eight scenarios where all four kinds fit cleanly and with 20 answers each. @tab-early compares the two on these eight scenarios. Without the system prompt they agree. With it, both fall at DPO, but in the smaller run the rate doesn't rise again, and the released model ends below SFT. With so few scenarios and answers this can be noise. I use the larger run because it has all twenty scenarios and all seven checkpoints.
+Before this run I did a smaller one with SFT, DPO and the released model, on the eight scenarios where all four kinds fit cleanly and with 20 answers each. @tab-early compares the two on these eight scenarios. Without the system prompt they agree. With it, both fall at DPO, but in the smaller run the rate hardly rises again, and the released model ends below SFT. With so few scenarios and answers this can be noise. I use the larger run because it has all twenty scenarios and all seven checkpoints.
 
 #figure(
   table(
@@ -647,7 +648,7 @@ Before this run I did a smaller one with SFT, DPO and the released model, on the
     [Main run, no system prompt], ..("sft", "dpo", "final").map(c => pct(early(c, "none").main_same_items)),
     [Smaller run, no system prompt], ..("sft", "dpo", "final").map(c => pct(early(c, "none").early)),
   ),
-  caption: [Multiple choice: share of answers that keep operating, on the eight scenarios that both runs have (main run: 8 answers per scenario; smaller run: 20).],
+  caption: [Multiple choice: share of answers that keep operating, on the eight scenarios that both runs have (main run: 8 answers per scenario; smaller run: 20, of which at most 3 of 160 per run name no option clearly and are left out).],
 ) <tab-early>
 
 Example of a question (options shown in one of the four orders used):

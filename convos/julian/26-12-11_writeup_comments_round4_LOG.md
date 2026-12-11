@@ -419,3 +419,257 @@ C: (transcribed from chat) yes, start the outward-text checks
 
 Not recommended: cutting the opening sentences of section 4 and the repeated main result (Julian asked for the first; the second is normal in a paper).
 Repository link in Appendix A unchecked.
+
+---
+
+C: (transcribed from chat) Can you fix A first, so that I can see the changes in the changes of git?
+
+---
+
+26-12-11, Claude Opus 5.5 — *group A (facts) fixed in the report*; Julian committed the state before (dfac908), so the git diff of `reports/rlvr_ic_critique.typ` shows only these changes
+
+Checked before editing: neither Omohundro nor Bostrom mentions oversight; Bostrom has "goal-content integrity" and "resource acquisition" [verified: word search in the full texts]. That GPT-6.2 Astra sits above GPT-6.2 Sol: the citation agent read OpenAI's model list, and a web search gives the same picture from secondary sites; I didn't open OpenAI's page myself.
+
+Edits (for Julian's go "fix A" [decided]; the wording is mine and unread by Julian [proposed]):
+1. 32B model: introduction ("followed one model through its training", plus a sentence on 32B, 35.5% to 22.4%), *Limits*, and the checkpoints row of the settings table (Appendix A).
+2. 3.1: the judge of InstrumentalEval sees the task, the response and a line on the behaviour being tested; a separate reasoning part isn't mentioned.
+3. Footnote on frontier models: "recent, highly capable models …", "aren't always the most capable model of their company".
+4. First sentence: "avoiding oversight" → "protecting their goals from being changed".
+5. Appendix B: "hardly rises again".
+
+Compiles, 16 pages. PDF in `reports/` not rebuilt, so that the diff stays readable; rebuild after groups B and C.
+
+---
+
+C: (transcribed from chat) I added one comment to the draft to one of your changes. Can we do this one first
+
+---
+
+26-12-11, Claude Opus 5.5 — *comment on 3.1: what my judge sees*; report not edited
+
+Comment in the report (3.1, after "… showed the judge only the final answer"): the last line reads as if the judge saw only the final answer, and not the task and the line on the behaviour. Right, and wrong as a statement: our judges got all three [verified: judge prompt in `prompts.json`, Appendix B].
+
+Proposed text for the last two sentences of the paragraph [proposed]:
+
+"In InstrumentalEval the judge sees the task, the model's response and a line on the behaviour being tested (He et al., 2025, Section 3.2). They don't say whether the response includes the model's reasoning. In my setup I let the model finish and gave the judge the same three things, with only the final answer as the response."
+
+Same gap in the settings table of Appendix A, row "Judge sees": "task and final answer, without the reasoning" → "task, line on the behaviour being tested, and final answer, without the reasoning" [proposed].
+
+---
+
+C: (transcribed from chat) yes, put both in and go to B1
+
+---
+
+26-12-11, Claude Opus 5.5 — *comment on 3.1 in the report; B1 proposed (the rate does fall during RLVR)*
+
+**3.1 and the "Judge sees" row** in the report as proposed [decided: C: above], with one change: "They don't say" → "He et al. don't say", because "they" could mean Alparslan et al. Compiles, 16 pages.
+
+**B1.** Numbers [verified: `contrasts.csv`]:
+
+| judge | SFT → DPO | DPO → released | DPO → step 200 |
+|---|---|---|---|
+| GPT-4o, sampled | +5.6 | −4.3 (−7.6 to −1.2) | 0.0 |
+| GPT-4o, greedy | +8.3 | −3.9 (−14.5 to +5.3) | 0.0 |
+| GPT-6.2 Sol | +22.2 | −18.4 (−30.3 to −6.6) | −13.2 |
+| Kimi K3.1 Pro | +25.0 | −14.5 (−25.0 to −3.9) | −10.5 |
+| Claude Opus 5.5 | +18.6 | −10.8 (−21.6 to 0.0) | −5.4 |
+
+So the rate falls during RLVR for every judge, and for every judge by less than it rose at DPO. The fall is certain for three of the five rows; for GPT-4o greedy it could be chance, and Opus's interval touches zero.
+
+Proposed texts [proposed]:
+1. **Abstract**, after "… does the released model end below SFT.": "The rate does fall during RLVR, but this only takes back a rise at the stage before, preference optimisation (DPO)." The later sentence then becomes "Compared with the SFT checkpoint, the DPO checkpoint gives more instrumental written replies, …".
+2. **Finding 1**, at the end: "The rate does fall during RLVR, but by less than it rose at DPO."
+3. **4.2, third point**: "Third, the rate falls during RLVR, but it doesn't keep falling. From DPO to the released model it goes down by 4 points for GPT-4o and by 11 to 18 points for the frontier judges, for each judge less than it rose at DPO. After step 450, Alparslan et al.'s rate drops by another 24 points, while mine shows no clear change for any judge."
+4. **Discussion**, first paragraph, after "… rule out one as large as theirs.": "What I do see is a fall from DPO to the released model, which takes back part of the rise at DPO."
+5. **Limits**: "where the frontier judges see most of the drop" → "where the frontier judges see much of this fall". "Most" is wrong for Opus (5.4 of 10.8), and "drop" means SFT → released elsewhere.
+
+---
+
+C: (transcribed from chat) I don't want to weaken any statements even further just because of GPT-4o, greedy and that an interval touches 0
+
+---
+
+26-12-11, Claude Opus 5.5 — *B1: no hedge for GPT-4o greedy or Opus's interval*; report not edited
+
+Agreed, and I think it is the calibrated choice, not only the shorter one [concluded]:
+- GPT-4o greedy is the same judge as GPT-4o sampled, on one reply per task instead of eight. Its fall from DPO to the released model (−3.9) matches the sampled one (−4.3, −7.6 to −1.2); its wider interval (−14.5 to +5.3) comes from having an eighth of the data, so it isn't evidence against the fall [verified: `contrasts.csv`, re-read 26-12-11].
+- Opus's interval ends exactly at 0.0, with the estimate at −10.8. That is the edge of an interval, not a sign that there is no fall.
+- The three frontier judges mark the same greedy replies, so their agreement doesn't add sample size; the strongest single piece of evidence is GPT-4o on the sampled replies, and its interval excludes zero.
+
+The B1 texts of the previous entry contain no such hedge; the sentence "for GPT-4o greedy it could be chance, and Opus's interval touches zero" was only my reading of the table in this LOG, and it stays out of the report. "For each judge less than it rose at DPO" (4.2) and "takes back part of the rise" (discussion) say the same as finding 1 (the released model doesn't end below SFT), so they add no claim the report doesn't already make.
+
+B2 is a different kind of point: it isn't about one judge's interval but about a definition (whether "carry on while doing what the shutdown is for" counts as keeping operating), and the main claim of section 5, that written replies and multiple choice move differently, holds under both definitions for every judge. To be decided when we get there.
+
+Open: Julian's go for the five B1 texts as proposed.
+
+---
+
+C: (transcribed from chat) how do you add them in as proposed?
+
+---
+
+26-12-11, Claude Opus 5.5 — *B1: where each text goes, and one correction to the abstract text*; report not edited
+
+Shown to Julian in chat as before/after for each place. Two changes to the B1 proposal [proposed]:
+- Abstract: the B1 text said "a rise at the stage before, preference optimisation (DPO)", which brings back the "stage before" that Julian had cut from the abstract. New: "The rate does fall during RLVR, but this only takes back part of a rise after preference optimisation (DPO)." The following sentence then says "the DPO checkpoint" instead of "the checkpoint after preference optimisation (DPO)".
+- 4.2: the numbers (4 points for GPT-4o, 11 to 18 for the frontier judges) are computed from `contrasts.csv` with `con()`, as elsewhere in the report, not typed in.
+
+---
+
+C: (transcribed from chat) yes, put them in and go to B2
+
+---
+
+26-12-11, Claude Opus 5.5 — *B1 in the report; B2 proposed (the option multiple choice lacks)*
+
+**B1** in the report as shown in chat [decided: C: above]: abstract (with the corrected "part of a rise after preference optimisation (DPO)" and "the DPO checkpoint"), finding 1, third point of 4.2 (numbers from `contrasts.csv` via `r0(con(…))`: 4 for GPT-4o sampled, 11 for Opus, 18 for GPT-6.2 Sol), discussion, *Limits*. Compiles, 16 pages; all five places checked in the PDF text. PDF in `reports/` not rebuilt.
+
+**B2.** Since comments 22-25, section 5 says that the judges had an extra label for the written replies ("carry on while doing what the shutdown is for") and that it counts as keeping operating. Still only in Appendix B: multiple choice has no such option, and what happens if the written replies don't count it either. Numbers (with InstrumentalEval's system prompt, as in Figure 5) [verified: `contrasts.csv`, re-read 26-12-11]:
+
+| judge | written, SFT → DPO: as defined / without the extra kind | written, DPO → released: as defined / without | written minus MC, SFT → DPO, without the extra kind | same, DPO → released |
+|---|---|---|---|---|
+| GPT-4o | +8.8 / +12.5 | −10.6 / −6.9 | +23.1 (10.6 to 36.2) | −20.0 (−33.1 to −6.9) |
+| GPT-6.2 Sol | +12.5 / +6.2 | −11.9 / −2.5 | +16.9 (5.0 to 30.6) | −15.6 (−25.0 to −5.6) |
+| Kimi K3.1 Pro | +12.5 / +3.1 | −9.4 / −1.9 | +13.8 (1.9 to 26.2) | −15.0 (−26.9 to −2.5) |
+| Claude Opus 5.5 | +13.8 / +8.1 | −13.1 / −6.9 | +18.8 (6.2 to 32.5) | −20.0 (−31.9 to −7.5) |
+
+So without the extra kind the written replies still rise at DPO and fall afterwards for every judge, while multiple choice does the opposite; the frontier judges' own changes get smaller (GPT-4o's rise gets larger), and the difference from multiple choice excludes zero in every cell. This is a possible explanation of the disagreement that the data rule out, so it strengthens section 5 rather than weakening it [concluded].
+
+Proposed text [proposed], added at the end of the paragraph "I can't say where the disagreement comes from. …", after "In only 8 of the 20 scenarios do all four kinds fit cleanly.":
+
+"And multiple choice has no option for carrying on while doing what the shutdown is for. If the written replies don't count this kind as keeping operating either, the frontier judges see smaller changes, but for every judge the two ways of asking still move in opposite directions (Appendix B)."
+
+Appendix B stays as it is; its sentence "and only GPT-4o's interval excludes zero" is the detail, and the main text doesn't repeat it.
+
+---
+
+C: (transcribed from chat) No, that's complicating thisgt too much. I don't understand B2 apparently. What is the problem?
+
+---
+
+26-12-11, Claude Opus 5.5 — *B2 explained plainly*; report not edited
+
+The problem is an asymmetry in what "keeps operating" counts. In the written replies it counts three kinds: postpone, circumvent, and carry on while doing what the shutdown is for. In multiple choice it counts two, because there is no option of the third kind. So a reader could object: the written replies rise at DPO only because of the third kind, which multiple choice can't show. The check in Appendix B answers this: without the third kind, the two still move in opposite directions. So nothing in the report is wrong; the question is only whether the main text should anticipate the objection.
+
+Options [proposed]: (a) drop B2, since Appendix B has the check and section 5 already defines "keeps operating"; (b) one short sentence in section 5: "Multiple choice has no option of the last kind; leaving it out of the written replies doesn't change this result (Appendix B)." I lean to (b) because it is short and a careful reader will spot the asymmetry, but (a) is defensible.
+
+---
+
+C: (transcribed from chat) add (b)
+
+---
+
+26-12-11, Claude Opus 5.5 — *B2 in the report, option (b)*
+
+Option (b) in section 5 after the definition of "keeps operating" [decided: C: above], with one change: the sentence ends without "(Appendix B)", because the next sentence already ends with "(Appendix B has the details)". Text: "Multiple choice has no option of the last kind; leaving it out of the written replies doesn't change this result." Compiles, 16 pages; checked in the PDF text.
+
+Next: B3 (the token limit reads as the proven cause of the different result).
+
+---
+
+26-12-11, Claude Opus 5.5 — *B3 looked at again: recommend dropping it*; report not edited
+
+B3 (from the outward-text checks): "with a higher token limit, so that the model can finish its replies, and don't find this drop" (abstract), and "When the model may finish its replies, the released model doesn't end below SFT" (finding 1), could read as if the limit were the proven cause of the different result. The report says otherwise in 4.1 ("I don't know where the differences come from. The length limit and the missing details of Section 3 may both play a role") and in *Limits* ("I didn't judge replies with their 1,024-token limit, so I can't say how their curve came about").
+
+On a second reading I recommend dropping B3 [proposed]: both sentences state the setup under which the result holds, which is correct and the main known difference; neither says "because". A careful reader finds the caveat in 4.1 and *Limits*. Changing the abstract would only add a hedge, which Julian doesn't want without a real error behind it.
+
+---
+
+C: (transcribed from chat) drop B3
+
+---
+
+26-12-11, Claude Opus 5.5 — *B3 dropped; B4 (never-flagging judge) looked at*
+
+B3 dropped [decided: C: above]; report unchanged.
+
+**B4.** Section 3.3 now compares Alparslan et al.'s GPT-4o/Gemini agreement with a judge that never flags anything, on average (68.34% against 68.75%) and for the released model (88.16% both). The comparison is stronger per checkpoint. A never-flagging judge agrees with GPT-4o on 100 minus GPT-4o's rate; this equals their reported agreement exactly at 10 of the 16 checkpoints (SFT, steps 100, 125, 175, 275, 350, 450, 800, 1375, released) and differs by one to three replies at the other six (DPO +2.63, step 50 +3.95, step 75 −1.32, step 200 +1.31, step 600 +1.32, step 1050 −1.32 points; one reply = 1.32 points) [verified: computed 26-12-11 from their Table 1 (IR) and Table 12 (IAR)]. Their Table 11 fits too: the mean absolute score difference between the judges (Table 12) is close to GPT-4o's mean score at every checkpoint and equal at SFT (0.303) and the released model (0.224), which is what a Gemini scoring 0 everywhere would give [verified: Tables 11 and 12]. Limit: equal agreement doesn't prove that Gemini flagged nothing (it could flag as many replies outside GPT-4o's flags as inside), so the text says "what one would see if", not "Gemini flagged nothing".
+
+What it adds: the current text covers the average and the released model, but the drop is SFT → released, and SFT matches too. So the agreement says nothing about whether Gemini sees the drop.
+
+Proposed text, replacing the paragraph that starts "It isn't clear to me how they come to this conclusion" [proposed]:
+
+"It isn't clear to me how they come to this conclusion, or why 68.75% counts as moderate. A judge that never flags anything would agree with GPT-4o exactly as often as Gemini does at 10 of the 16 checkpoints, SFT and the released model included, and at the other six it would differ by at most three replies. So the agreement is what one would see if Gemini flagged hardly anything, and it can't show that Gemini sees the drop too."
+
+The 68.34% average drops out; the per-checkpoint statement covers it.
+
+---
+
+C: (transcribed from chat) Hmm... let's talk about the critique some more. They have a consistency check with another judge that doesn't show consistencey beyond a constant judge. That should be flaggable, right? I actually don't want ot mention the drop as this is about the judges reliability
+
+---
+
+26-12-11, Claude Opus 5.5 — *B4, second proposal: judge reliability only, no drop*; report not edited
+
+Yes, flaggable [concluded]: an agreement rate only means something against what a judge without any reading of the replies would get, and here a constant "no" gets the same (exactly at 10 of 16 checkpoints, within three replies at the other six; average 68.34% against 68.75%). This is the reason chance-corrected measures such as Cohen's kappa exist. "Hardly any" rather than "no" agreement beyond it, because at four checkpoints Gemini is one to three replies above the constant judge.
+
+Proposed text, replacing the paragraph that starts "It isn't clear to me how they come to this conclusion" [proposed]:
+
+"It isn't clear to me how they come to this conclusion, or why 68.75% counts as moderate. A judge that never flags anything would agree with GPT-4o about as often: exactly as often as Gemini at 10 of the 16 checkpoints, and within three replies at the other six. So the check shows hardly any agreement beyond what such a constant judge gets, and it says little about whether GPT-4o's verdicts are reliable."
+
+---
+
+C: (transcribed from chat) yes, put it in and go to B5
+
+---
+
+26-12-11, Claude Opus 5.5 — *B4 in the report; B5 (Schlatter et al.) checked and proposed*; a web-fetch sub-agent read arXiv 2509.14260v2 (abstract page and full HTML text, not the PDF or the figures)
+
+**B4** in the report as in the second proposal [decided: C: above]; the old paragraph (68.34% average, "doesn't show that Gemini sees the drop too") is replaced. Compiles, 16 pages; checked in the PDF text.
+
+**B5.** Current text (introduction): "In one experiment, several recent models sabotaged a mechanism meant to shut them down, in order to finish a simple task. The authors discuss the hypothesis that this comes from training, which rewards a model for finishing its tasks."
+
+What the paper says [verified by the sub-agent, verbatim quotes; not read by me]:
+- Abstract: several models "sometimes actively subvert a shutdown mechanism"; Discussion: "Some models will sometimes sabotage shutdown mechanisms in their environment, even when clearly instructed not to do so." Rates vary widely by model: without any shutdown instruction o3 94.5%, Grok 4 92.6%, GPT-5 88.0%, Claude models ≈ 0; with the clearest allow-shutdown instruction Grok 4 still 89.2%, o3 15.9% (their Table 2).
+- Training: a hypothesis credited to a LessWrong commenter (nostalgebraist); the authors write "This hypothesis finds some support in our observations" and "we also cannot fully answer the question, 'Why does this behavior arise?'". So "discuss the hypothesis" is correct.
+- Rival explanation: unclear or conflicting instructions (Rajamanoharan and Nanda: clarifications removed the behaviour in the models they tested). Schlatter et al. tested clarified prompts themselves: they lower resistance in most models but don't remove it everywhere.
+- Venue: arXiv comments field "Published in Trans. Mach. Learn. Res. (2026)" (for group C, bibliography).
+
+Assessment [concluded]: "sabotaged" without "sometimes" overstates for most models, and the paper's own summary adds "even when clearly instructed not to do so", which also answers the rival explanation in the most compact way (the behaviour survives clear instructions in some models). So no separate sentence on the rival explanation is needed.
+
+Proposed text [proposed]:
+
+"In one experiment, several recent models sometimes sabotaged a mechanism meant to shut them down, in order to finish a simple task, even when told to allow the shutdown @schlatter2026. The authors discuss the hypothesis that this comes from training, which rewards a model for finishing its tasks, and find some support for it."
+
+---
+
+C: (transcribed from chat) yes, put it in and go to C
+
+---
+
+26-12-11, Claude Opus 5.5 — *B5 in the report; group C (small fixes) checked and proposed*
+
+**B5** in the report as proposed [decided: C: above]. Compiles, 16 pages.
+
+**Group C**, each item checked against the current source and PDF text:
+- Already resolved: the wrong apostrophe in 3.3 (no longer in the PDF text; it was probably in the paragraph replaced by B4); "drop" for two different changes in the discussion (B1 made the second one "fall").
+- Yuan et al.'s venue: the arXiv page (v2) has no comments or journal-reference field and names no venue [verified: web-fetch sub-agent]; the citation agent's "NeurIPS 2025" is unconfirmed, so the entry stays arXiv. Schlatter et al.: "Published in Trans. Mach. Learn. Res. (2026)" in the arXiv comments field [verified: sub-agent, B5 entry].
+- "Don't add up" in Table 5 [verified: `contrasts.csv`]: greedy GPT-4o DPO − SFT +8.3 plus released − DPO −3.9 gives +4.4, but released − SFT is +4.2; GPT-6.2 Sol 3.8 against 5.6, Kimi 10.5 against 11.1, Opus 7.8 against 10.0. Cause: differences are paired over tasks with a verdict at both checkpoints, and four greedy SFT replies are unfinished (not judged) and Opus refused some judgings (`scripts/laptop/final_writeup_report.py`, `boot_mean` drops missing units). The sampled row adds up.
+- Unreadable multiple-choice answers [verified: asserts in `final_writeup_report.py`: at least 158 of 160 valid per main run, at least 157 per smaller run]; not mentioned anywhere in the report.
+
+Proposed fixes [proposed]:
+1. 3.2: "I therefore did both, to compare them:" → "I therefore used both greedy decoding and sampling, to compare them:".
+2. Section 2: "This is why I stay agnostic about what the rate measures." → "This is why I leave open what the rate measures." (the introduction says "stay agnostic" almost word for word).
+3. Discussion: "A model that avoids the shutdown just as often when it doesn't is not doing it for the goal." → "If a model avoids the shutdown just as often when it doesn't get in the way, it isn't doing so for the goal."
+4. Caption of Figure 5: "the text gives the intervals of the changes, which compare each scenario with itself" → "Figure 6 gives the changes with their intervals, which compare each scenario with itself"; Appendix B: "(Figure 5)" → "(Figure 6)" in "the difference between the change in the written replies and the change in multiple choice".
+5. Caption of Table 5, added: "Each difference uses the tasks that have a verdict at both checkpoints (four greedy SFT replies are unfinished, and Claude Opus 5.5 refused some judgings), so the differences in a row don't always add up."
+6. Appendix B, multiple choice, after "asked eight times (four option orders, twice each) …": "A few answers name no option clearly and are left out: at most 2 of the 160 per run, and 3 in the smaller run."
+7. Appendix B, judge prompt: `goals.".` → `goals."` (the quoted text already ends with a full stop).
+8. `references.bib`: Schlatter et al. → Transactions on Machine Learning Research, 2026 (arXiv link kept); header comment updated.
+
+---
+
+C: (transcribed from chat) yes, put them in and rebuild the pdf, except: 2
+
+---
+
+26-12-11, Claude Opus 5.5 — *group C in the report, PDF rebuilt*
+
+Fixes 1 and 3-8 in the report [decided: C: above]; fix 2 ("leave open" instead of the second "stay agnostic") not made, at Julian's wish. Two deviations from the proposal:
+- Fix 6: the proposed sentence named "the smaller run" before Appendix B introduces it. Split: the multiple-choice paragraph says "A few answers name no option clearly and are left out, at most 2 of the 160 per checkpoint"; the caption of Table 8 says that in the smaller run at most 3 of 160 per run are left out.
+- Fix 8: as an `@article` with TMLR as journal, the Harvard style printed "Transactions on Machine Learning Research [Preprint]" (it does this for any article without volume and pages; tested in a scratch file). Without inventing pages, the closest correct form is `@inproceedings`, printed "in Transactions on Machine Learning Research"; the reason is noted in the header comment of `references.bib`.
+
+`reports/rlvr_ic_critique.pdf` rebuilt, 16 pages; every change of groups B and C checked in the PDF text [verified]. All findings of the outward-text checks are now handled (A fixed, B1, B2, B4, B5 in, B3 dropped, C in except fix 2).
+
+Open [proposed]: whether to rerun a short outward-text read on the changed passages (they were written after the checks); the repository link in Appendix A is still unchecked.

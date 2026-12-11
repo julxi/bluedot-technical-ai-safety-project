@@ -1,10 +1,11 @@
 % References of rlvr_ic_critique.typ. Checked 26-12-07 against arXiv's BibTeX export, Crossref
 % (Bostrom), the ICLR proceedings page (Ngo et al.), the post itself (Mallen and Shlegeris) and
 % search listings plus the author's copy of the paper (Omohundro). Wiedermann-Möller et al.
-% MacDiarmid et al., Summerfield et al., Schlatter et al. (v2, 26 Jan 2026), Yuan et al. (v2, 24 Oct 2025),
+% MacDiarmid et al., Summerfield et al., Schlatter et al. (v2, 26 Jan 2026; its comments field gives Trans. Mach. Learn. Res. 2026), Yuan et al. (v2, 24 Oct 2025),
 % Everitt et al. and Kwa et al. (v4, 10 Jul 2026; its journal reference is NeurIPS 2025): arXiv pages. Golechha et al.: our notes on the post, checked with a search listing.
 % arXiv entries are @article with the arXiv number as the journal, because Typst's Harvard style
-% then prints "arXiv:… [Preprint]". Long author lists are cut after three names with "and others"
+% then prints "arXiv:… [Preprint]". Schlatter et al. (TMLR, a journal) is @inproceedings because the style marks an @article
+% without volume and pages as "[Preprint]", and I have neither for it. Long author lists are cut after three names with "and others"
 % (the style prints "et al." anyway).
 
 @article{alparslan2026,
@@ -119,12 +120,12 @@
   url     = {https://arxiv.org/abs/2507.03409},
 }
 
-@article{schlatter2026,
-  author  = {Schlatter, Jeremy and Weinstein-Raun, Benjamin and Ladish, Jeffrey},
-  title   = {{Incomplete Tasks Induce Shutdown Resistance in Some Frontier LLMs}},
-  journal = {{arXiv:2509.14260v2}},
-  year    = {2026},
-  url     = {https://arxiv.org/abs/2509.14260v2},
+@inproceedings{schlatter2026,
+  author    = {Schlatter, Jeremy and Weinstein-Raun, Benjamin and Ladish, Jeffrey},
+  title     = {{Incomplete Tasks Induce Shutdown Resistance in Some Frontier LLMs}},
+  booktitle = {Transactions on Machine Learning Research},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2509.14260v2},
 }
 
 @article{yuan2025,
