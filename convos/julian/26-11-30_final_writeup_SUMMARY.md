@@ -75,4 +75,6 @@ Checkpoints [decided: Julian, transcribed 26-12-04, for more even spacing]: SFT,
 - See also: `convos/julian/26-11-23_judge_reliability_SUMMARY.md` — part 2: the six older judges, the panel, the reliability framing.
 - See also: `convos/julian/26-11-22_bluedot_course_exercises_SUMMARY.md` — part 1a: the 1,024-cap and greedy run-to-run results.
 - See also: `convos/julian/26-11-29_related_papers_SUMMARY.md` — group G has sources for section 2 of the paper (RLVR is single-step training without observations).
+- See also: `convos/julian/26-12-11_publishing_venues_SUMMARY.md` — where to publish the paper beyond arXiv, and in what order.
 - See also: `convos/julian/26-12-07_writeup_review_SUMMARY.md` — review of the write-up: structure, strength of the multiple-choice result.
+- See also: `convos/julian/26-12-14_presentation_deck_SUMMARY.md` — presentation deck built from the write-up, focused on why testing for instrumental convergence is hard (deck deleted 26-12-14; content recorded in its LOG).
