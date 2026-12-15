@@ -1,6 +1,6 @@
 # SUMMARY: Julian's comments on the write-up, round 4
 
-**Last updated:** 26-12-15 ("Use of AI" statement rewritten)
+**Last updated:** 26-12-15 ("Use of AI" statement rewritten; PDF published, repository link checked)
 
 Julian added a fourth round of `//` comments to `reports/rlvr_ic_critique.typ` (25 comments plus "I haven't checked the abstract yet"; commit 6c99b0a, which also has Julian's own rewording in several places). We go through them top to bottom, abstract last; the report is changed only after Julian's go for that change [assumed: as in round 3].
 
@@ -29,7 +29,7 @@ Done, with Julian's go [decided]:
 - Group C in the report [decided], except the rewording of the second "stay agnostic" (Julian declined): "used both greedy decoding and sampling", discussion sentence on avoiding the shutdown when it doesn't get in the way, figure references (changes are in Figure 6), Table 5 caption explains why differences in a row don't add up (pairs need a verdict at both checkpoints), unreadable multiple-choice answers mentioned (at most 2 of 160 per checkpoint; 3 in the smaller run), stray full stop after a quote, Schlatter et al. now cited as TMLR 2026 (as @inproceedings, since the style prints "[Preprint]" for an article without volume and pages). Yuan et al. stays arXiv: the arXiv page names no venue.
 - Figures, at Julian's request [decided]: multiple choice no longer bold, thick or with larger markers in Figures 5 and 6 (set apart only by colour, black in Figure 6); I also thinned its interval line in Figure 6 unasked. Figure 4 (Julian found markers easy to assign to the wrong category): a grey line per category from lowest to highest judge, and smaller vertical offsets [proposed; committed by Julian in 956c2a8 "improve figures", but not explicitly approved].
 - "Use of AI" statement rewritten 26-12-15 [content decided, wording mine]: the text was written by Claude Opus 5.5 in interaction with Julian, who has read and approved every line except the appendix; code, experiments and all reported numbers also come from Claude.
-- `reports/rlvr_ic_critique.pdf` rebuilt 26-12-15. Open: a short outward-text reread of the passages changed after the checks, and the unchecked repository link in Appendix A.
+- PDF published 26-12-15 as GitHub Release `report-v1` (https://github.com/julxi/bluedot-technical-ai-safety-project/releases); it is no longer in git. The repository link in Appendix A works [verified: page answers 200 without a login, 26-12-15]. Open: a short outward-text reread of the passages changed after the checks.
 
 - LOG: `convos/julian/26-12-11_writeup_comments_round4_LOG.md`
 - See also: `convos/julian/26-12-10_writeup_comments_round3_SUMMARY.md` — round 3; its decisions still hold unless a comment here reverses them.

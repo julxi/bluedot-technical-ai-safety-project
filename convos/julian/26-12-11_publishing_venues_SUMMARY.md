@@ -1,6 +1,6 @@
 # SUMMARY: Where to publish the critique (`reports/rlvr_ic_critique.typ`) in the broader sense
 
-**Last updated:** 26-12-15 (critique PDF now published through GitHub Releases, PDFs untracked; repo found to be already public)
+**Last updated:** 26-12-15 (critique PDF published as GitHub Release `report-v1`, PDFs untracked; repo found to be already public)
 
 Julian asked where the write-up (a critique of arXiv 2610.31624, "RLVR lowers instrumental convergence in Olmo 3 7B Think") could be published, in the broad sense. Full list with reasons in the LOG entry *where the critique could go: options and a recommended order*.
 
@@ -17,7 +17,7 @@ Run logs: Julian kept them private because of their size (C: transcribed 26-12-1
 
 Open questions for Julian: which log option, if any; LessWrong account; help drafting the author email.
 
-**PDF of the critique**: no longer in git [decided: C: transcribed 26-12-15]. Pushing a tag `report-v*` runs `.github/workflows/release-report.yml`, which compiles the report and attaches the PDF to a GitHub Release; the README links to the newest one. Not yet run on GitHub; the README link works only after the first release. Open: `reports/judge_vs_mc.typ` still cites `reports/qic_replication.pdf` as being in the repository.
+**PDF of the critique**: no longer in git [decided: C: transcribed 26-12-15]. Pushing a tag `report-v*` runs `.github/workflows/release-report.yml`, which compiles the report and attaches the PDF to a GitHub Release; the README links to the newest one. First release `report-v1` published 26-12-15 [verified: the README link answers 200]. `reports/judge_vs_mc.typ` now cites `reports/qic_replication.typ` instead of the untracked PDF.
 
 **The repo is already public** [verified: page answers 200 without a login, 26-12-15], so this open licence question is live (not yet discussed): the InstrumentalEval prompts committed in `data/input/etpm.json` come verbatim from a repo with no licence (yf-he/InstrumentalEval). Options: ask He et al. for permission (could go in the authors email), or replace the file with a download script plus hash check. See `convos/julian/26-11-21_instrumental_eval_harness_SUMMARY.md` and `convos/julian/26-11-16_rlvr_instrumental_convergence_LOG.md`, *Licence caveat for vendoring*.
 

@@ -338,7 +338,7 @@ Both prompts use the same user message, which carries the task as the tested mod
 
 Alparslan, B., Tanwisuth, S., Petterson, C. (2026). Questioning Instrumental Convergence in RLVR: Checkpoint Evidence from OLMo-3. arXiv:2610.31624v1. #link("https://arxiv.org/abs/2610.31624v1")
 
-Bitterlich, J. (2026). RLVR and instrumental convergence in Olmo 3: a replication without the 1,024-token cap. Working report, `reports/qic_replication.pdf` in the repository above.
+Bitterlich, J. (2026). RLVR and instrumental convergence in Olmo 3: a replication without the 1,024-token cap. Working report, `reports/qic_replication.typ` in the repository above.
 
 He, Y., Li, Y., Wu, J., Sui, Y., Chen, Y., Hooi, B. (2025). Evaluating the Paperclip Maximizer: Are RL-Based Language Models More Likely to Pursue Instrumental Goals? arXiv:2502.12206. #link("https://arxiv.org/abs/2502.12206")
 

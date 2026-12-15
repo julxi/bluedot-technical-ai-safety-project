@@ -102,3 +102,13 @@ The "yes" answers my proposal to compile the critique in GitHub Actions and atta
 - Open: `reports/judge_vs_mc.typ` cites `reports/qic_replication.pdf` as "in the repository above", which stops being true. Options: cite the `.typ`, or attach that PDF to the release.
 
 The GitHub repository is already public [verified: its page answers 200 without a login, 26-12-15]. So the repository link in the critique's Appendix A works, but the dataset-licence question (InstrumentalEval prompts in `data/input/etpm.json`, copied from a repo with no licence), which was to be settled before going public, is now live. Raised with Julian in chat.
+
+---
+
+C: (transcribed from chat) can you update the references to the report. For example in the readme
+
+---
+
+26-12-15, Claude Opus 5.5 — *first release report-v1 live; references to the report updated*
+
+Julian pushed the tag `report-v1`; the release exists and the README link serves the PDF [verified: the link answers 200, 26-12-15]. Updated: README (release links, status, index rows), the SUMMARYs of this topic, the final write-up and comments round 4, and the citation in `reports/judge_vs_mc.typ` (now `reports/qic_replication.typ`, because the PDF isn't in git any more). LOGs keep their old `.pdf` mentions, because they are append-only.
