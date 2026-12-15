@@ -1,6 +1,6 @@
 # SUMMARY: Public research log (link-commentable)
 
-**Last updated:** 26-11-16 (Google Doc created and shared; entries blocked on the Google Docs connector)
+**Last updated:** 26-12-14 (sync: no activity since 26-11-16 noted; intro-wording point and backlink to the publishing-venues topic added)
 
 Julian wants a research log that anyone with the link can comment on, without having to maintain it by hand alongside the repo.
 
@@ -11,6 +11,7 @@ Julian wants a research log that anyone with the link can comment on, without ha
 - [concluded] Appending to the doc needs the **Google Docs connector** (in-place edits). The Google Drive connector alone can only create files, share them, and read them with comments. I initially said a single Google Doc couldn't be appended to, but that only applied to the connectors in that session. The Docs connector was not enabled on 26-11-16.
 - Reading comments back into the repo works with Drive `read_file_content` + `includeComments`.
 
-Open: Julian enables the Google Docs connector. After that, define the `!publish` step (which could become a procedure file) and decide how often entries come out and who the commenters are.
+Open: Julian enables the Google Docs connector. After that, define the `!publish` step (which could become a procedure file) and decide how often entries come out and who the commenters are. The doc's one-sentence intro was written in Julian's voice without the outward-text pass; he may want to reword it. No LOG records any activity on the doc after 26-11-16 (the "Current status" section still says the topic is being chosen, as of the LOG).
 
 - LOG: `convos/julian/26-11-16_public_research_log_LOG.md`
+- See also: `convos/julian/26-12-11_publishing_venues_SUMMARY.md` — where to publish the finished critique; the research log is another public channel of the project.

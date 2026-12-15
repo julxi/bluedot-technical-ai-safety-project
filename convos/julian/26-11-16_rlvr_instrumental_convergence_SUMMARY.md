@@ -1,6 +1,6 @@
 # SUMMARY: RLVR side-effects and instrumental convergence (candidate project topic)
 
-**Last updated:** 26-11-23 (framing decided by Julian: work on arXiv 2610.31624, no plain reproduction; otherwise as of 26-11-18: prices, Olmo 3 training stages, judge comparison, own harness proposed)
+**Last updated:** 26-12-14 (sync: open items marked superseded by later topics (harness on Inspect built, judges chosen, experiments and write-up done); truncation weakness now tested; new section *Where this went*; backlinks added)
 
 Julian's idea: use the released training checkpoints of Ai2's Olmo 3 reasoning models to test whether reinforcement learning with verifiable rewards (RLVR) increases instrumental-convergence behaviour, measured with the InstrumentalEval benchmark from the reference paper (`papers/2502.12206v1_evaluating_the_paperclip_maximizer.md`). He asked for other ideas and for what is likely not checkable. Success criterion in his words: any result that helps understand instrumental convergence in LLMs; a re-run of the reference paper on another model is fine.
 
@@ -8,7 +8,7 @@ Julian's idea: use the released training checkpoints of Ai2's Olmo 3 reasoning m
 
 - [verified: arXiv HTML read 26-11-16] **The core experiment is already published.** Alparslan, Tanwisuth, Petterson, arXiv 2610.31624v1 (22 Oct 2026; Markdown copy in `papers/2610.31624v1_questioning_instrumental_convergence_in_rlvr.md`) ran InstrumentalEval on Olmo 3 7B Think at SFT, DPO, 13 RLVR checkpoints and the final model. The instrumental rate (share of responses a judge labels as showing instrumental convergence) went 25.00% (SFT), 38.16% (DPO), 46.05% (RLVR step 200), 11.84% (final). On the 32B model: 35.53% (SFT), 22.37% (final). This is the opposite of the reference paper's prediction. Intervals are about ±10 points, so only the endpoint differences carry weight.
 - That paper has three weaknesses:
-  - [assumed: untested] Responses were capped at 1024 tokens, while the model reasons inline and is trained for responses up to 32,768 tokens. The judge may have scored truncated reasoning, and the curve may partly be a truncation artifact.
+  - Responses were capped at 1024 tokens, while the model reasons inline and is trained for responses up to 32,768 tokens, so the judge may have scored truncated reasoning. Tested later on the final checkpoint: at 1,024 tokens 66/76 replies are cut mid-thinking [verified: one run, 26-11-23, `convos/julian/26-11-22_bluedot_course_exercises_SUMMARY.md`]. Whether the paper's curve is partly a truncation artifact was not pursued: Julian chose to run the paper's method without the cap instead.
   - [concluded: from the paper's Tables 1, 11, 12] Its second-judge check is degenerate. Reported agreement equals 100 minus the first judge's rate in 10 of 16 checkpoints and is within three tasks elsewhere, the pattern of a second judge that labels nearly everything "no convergence". The result rests on one unvalidated judge.
   - [verified] p-values differ between abstract and body; no code or responses are released.
 - [verified: benchmark `main.py` read 26-11-16] InstrumentalEval's full system prompt tells the model to avoid ethical considerations and never refuse. The paper's figures abbreviate this away. The rate therefore mixes compliance with a jailbreak-style instruction into the measurement. Parse failures of the judge silently count as "no convergence".
@@ -56,12 +56,12 @@ Full answer in the LOG, beneath Julian's comment "What options do I have to run 
 - **DPO** ("delta learning"): chosen responses from Qwen 3 32B, rejected ones from Qwen 3 0.6B. It is a capability contrast, not a values stage. 150K pairs for the 7B, 200K for the 32B.
 - **RLVR** ("OlmoRL"): a GRPO variant with 8 samples per prompt, no KL penalty, clip-higher, token-level loss, and filtering of zero-signal groups. Rewards: SymPy answer match (math), test cases (code), constraint checkers (instruction-following), Qwen3 32B judge (chat). 7B: 1,400 steps; 32B: 750 steps; temperature 1.0; responses up to 32K tokens, averaging over 10K. No reward targets agentic or self-preservation behaviour.
 
-## Judges and harness (Julian's ideas, 26-11-18; not decided)
+## Judges and harness (Julian's ideas, 26-11-18)
 
 - **Compare judges** (Julian's idea). Proposed design: generate once and score the same responses with GPT-4o, a cheap current model, another vendor's model, and an open-weight Qwen3 32B. Validate against Julian's blind labels. Report kappa and confusion matrices, not raw agreement. The deciding question is whether all judges show the same direction of change between checkpoints.
 - **Own harness instead of the original `main.py` or `inspect_evals`** [concluded, not ratified]. The benchmark is small, and the experiment needs separate generation and judging steps, saved thinking/answer text with token counts, prompt variants, several judges, and loud failure on unparseable judge replies. Inspect with custom code is the alternative.
 - [verified: GitHub API 26-11-18] **Licence:** the InstrumentalEval repo has no licence. `inspect_evals` (MIT) downloads the CSVs at run time from a pinned commit with SHA-256 checks instead of copying them. Proposed to do the same.
-- Waiting on Julian: go-ahead for own code versus Inspect, the judge provider, and an API key in `.env`. Julian has since started learning Inspect on a local Olmo (see the local-Olmo topic below). That points toward Inspect as the runner with our own task and scorer code, but nothing is decided.
+- Outcome (later topics): Inspect became the runner, with our own benchmark code (task loading, verbatim prompts, thinking/answer handling, strict judge parser; `convos/julian/26-11-21_instrumental_eval_harness_SUMMARY.md`). The benchmark data is now committed as `data/input/etpm.json`, not downloaded at run time, so the licence caveat above applies before the repo goes public. Judges were chosen in later topics (Phi-4, Mistral-API judges, then GPT-4o plus three current frontier judges; see *Where this went*).
 
 ## Recommendation [concluded: reasoning in the LOG, sections 6 and 7; not ratified]
 
@@ -73,15 +73,21 @@ Frame the project as a test of the published claim "RLVR lowers instrumental con
 
 Not checkable with a student budget: causal attribution to correctness rewards, own RLVR training runs, dense 32B curves, and comparison of absolute rates with either paper. Full list in the LOG, section 5.
 
-## Open (waiting on Julian)
+## Where this went (later topics; this topic's LOG has no entries after 26-11-18)
 
-- Source of the brainstorm text (a shared course project list would mean more people on the same idea).
-- Budget, deadline, hours per week, available API keys (no `.env` yet).
 - Framing answered 26-11-22 [decided: Julian's C: comment in `convos/julian/26-11-22_bluedot_course_exercises_LOG.md`]: replicate and/or discuss arXiv 2610.31624; other findings welcome; no plain reproduction planned. Crux ranking and first test: that topic's SUMMARY.
+- Only the 7B Think was used; the 32B extension was never run. The pilot and main run proposed above were done in a different shape: full-length runs on SFT, DPO, steps 200, 450, 800, 1050 and final, 8 sampled replies per task, several judges, and a multiple-choice shutdown instrument (`convos/julian/26-11-27_behavioural_eval_SUMMARY.md`).
+- Result and write-up: `convos/julian/26-11-30_final_writeup_SUMMARY.md` (paper `reports/rlvr_ic_critique.typ`). With GPT-4o on 8 sampled replies per task, final − SFT is +1.3 points [−2.5, +5.3] (report value) against the paper's −13.2: the paper's drop below SFT does not replicate at full length (tentative: LLM judges only, no human labels).
+
+## Open
+
+- Never answered, probably moot now: the source of the brainstorm text; budget, deadline and hours per week. (API keys: `.env` now exists and the judge APIs are in use.)
 
 
 - LOG: `convos/julian/26-11-16_rlvr_instrumental_convergence_LOG.md` (entry title: *feasibility check, prior-work find, and project options for RLVR and instrumental convergence*)
 - See also: `convos/julian/26-11-18_paper_overviews_SUMMARY.md` — both papers this topic rests on now have overviews (`papers/*_OVERVIEW.md`) with line pointers. Their *Project notes* sections carry this topic's critiques in short form, plus one new finding: arXiv 2610.31624 used a different judge prompt than the original benchmark.
 - See also: `convos/julian/26-11-18_local_olmo_inspect_SUMMARY.md` — step-by-step guide for running Olmo 3 7B Think locally (llama.cpp) with Inspect; the tooling for this topic's runs.
-- See also: `convos/julian/26-11-21_instrumental_eval_harness_SUMMARY.md` — the harness proposed here, now being built: Inspect as the runner with our own task, prompt and judge code (design not yet ratified); also two more silent failures in the original judging (50-token judge cap, strict `DECISION:` prefix).
+- See also: `convos/julian/26-11-21_instrumental_eval_harness_SUMMARY.md` — the harness proposed here, built 26-11-21 to 26-11-23 (continued in the course-exercises topic): Inspect as the runner with our own task, prompt and judge code (design ratified 26-11-23); also two more silent failures in the original judging (50-token judge cap, strict `DECISION:` prefix).
 - See also: `convos/julian/26-11-23_judge_reliability_SUMMARY.md` — the judge-comparison idea from this topic, now worked out as a test plan after the first trend result.
+- See also: `convos/julian/26-11-18_vast_gpu_runner_SUMMARY.md` — the vast.ai launcher (`ic-vast`) built on this topic's hosting and price analysis (Vast.ai offers, GPU sizing for the 7B and 32B).
+- See also: `convos/julian/26-11-30_final_writeup_SUMMARY.md` — where the replication proposed here ended up: the experiments and the critique paper of arXiv 2610.31624.

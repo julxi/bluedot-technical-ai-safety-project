@@ -719,3 +719,17 @@ Cause: the four markers of a category were spread over most of its band (vertica
 - vertical offsets at 60% of the shared ones (±0.16 of a row), so the markers stay near their line. The shared offsets (`off`, also used by Figures 1 and 6) are unchanged.
 
 PDF rebuilt, 16 pages.
+
+---
+
+C: (transcribed from chat) Can you write in the draft that everything was written by an llm but in interaction with the author and every line has been read and was approved by the author. Except the appendix. Also the experiments and reported numbers are all from the agent
+
+---
+
+26-12-15, Claude Opus 5.5 — *"Use of AI" statement rewritten*
+
+The paragraph at the end of the discussion in `reports/rlvr_ic_critique.typ` said that Claude wrote the code, the analyses and "a first draft" under Julian's direction. It now says [content decided: C: above; wording mine]:
+
+> *Use of AI.* This text was written by an LLM, Claude Opus 5.5 (Anthropic), in interaction with me. I have read and approved every line of it, except for the appendix. The code, the experiments and all reported numbers also come from Claude Opus 5.5, and so do the hard-to-judge codes (Appendix C). I take responsibility for the text.
+
+Kept from the old version: the code, the hard-to-judge codes, and the last sentence. PDF rebuilt.

@@ -490,7 +490,7 @@ I think the lesson is that a good test for instrumental convergence is hard to m
 
 *Limits.* I tested only the 7B Think model, so I can't say whether the drop that Alparslan et al. report for 32B holds up. I also tested no checkpoints between DPO and step 200, where the frontier judges see much of this fall. The frontier judges scored only one reply per task, so I don't know how much of their larger swings is noise. Multiple choice covers only the shutdown scenarios. I used the benchmark's system prompt, since Alparslan et al.’s is unpublished, and I didn't judge replies with their 1,024-token limit, so I can't say how their curve came about. There are no human labels anywhere.
 
-*Use of AI.* The code, the analyses and a first draft of this text were written with Claude Opus 5.5 (Anthropic), under my direction; the hard-to-judge codes are Claude Opus 5.5’s. I take responsibility for the text.
+*Use of AI.* This text was written by an LLM, Claude Opus 5.5 (Anthropic), in interaction with me. I have read and approved every line of it, except for the appendix. The code, the experiments and all reported numbers also come from Claude Opus 5.5, and so do the hard-to-judge codes (#link(<app-example>)[Appendix C]). I take responsibility for the text.
 
 #pagebreak()
 #counter(heading).update(0)

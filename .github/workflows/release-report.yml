@@ -1,0 +1,46 @@
+# Compiles the critique (reports/rlvr_ic_critique.typ) and publishes the PDF as a
+# GitHub Release. PDFs in reports/ are gitignored, so this is the only place readers
+# get the compiled report.
+#
+# To publish a new version, tag the commit and push the tag:
+#   git tag report-v1 && git push origin report-v1
+#
+# The README links to releases/latest/download/rlvr_ic_critique.pdf, which serves the
+# asset of the newest release. Renaming the PDF breaks that link, and so does a later
+# release marked "latest" that doesn't contain the PDF.
+name: Release report PDF
+
+on:
+  push:
+    tags: ["report-v*"]
+
+permissions:
+  contents: write # create the release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned to commits, because this job can write to the repository
+      # and tags can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+        with:
+          # The version the report was written with; another one can change the layout.
+          typst-version: "0.14.2"
+
+      # --ignore-system-fonts: only Typst's built-in fonts, so the PDF doesn't depend
+      # on what the runner has installed.
+      - name: Compile
+        run: typst compile --ignore-system-fonts reports/rlvr_ic_critique.typ rlvr_ic_critique.pdf
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" rlvr_ic_critique.pdf
+          --verify-tag
+          --latest
+          --title "Report PDF ($GITHUB_REF_NAME)"
+          --notes "Compiled from reports/rlvr_ic_critique.typ at commit $GITHUB_SHA."

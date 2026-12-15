@@ -1,6 +1,6 @@
 # SUMMARY: Replicating the qic paper's result without the cut-off
 
-**Last updated:** 26-11-26 (standalone report written: reports/qic_replication.typ)
+**Last updated:** 26-12-14 (sync: SFT → DPO intervals include 0; stale order line removed; open items updated after the final write-up; backlink to prompt stability)
 
 Julian wants to say something about the replicability of arXiv 2610.31624 ("qic": RLVR lowers instrumental convergence in Olmo 3 7B Think; their setting: 16 checkpoints, greedy, 1,024-token cap, GPT-4o judge at temperature 0 / 200 tokens, Table 9 prompt, threshold 0.5).
 
@@ -13,18 +13,18 @@ Julian wants to say something about the replicability of arXiv 2610.31624 ("qic"
 - **Generations done** [verified: logs 26-11-26; one A6000 rental, ≈ $0.49]: step 200 `logs/2026-11-26T20-32-03-00-00_generate_k4eYEPqXd8JkPZmzC48YfA.eval`, step 800 `logs/2026-11-26T20-41-02-00-00_generate_MycjHsH8EGcdEqRkpapDqx.eval`, step 1375 `logs/2026-11-26T20-50-31-00-00_generate_HSEWW6igHQjgUF2VUCnAo6.eval`; same settings as the SFT/DPO/final reference runs; all 76/76 finished, median output 1,882-1,947 tokens (SFT 1,498 with 4 loops, DPO 1,920, final 1,925). Tags `reference,qic-replication`.
 - **Result** [verified: GPT-4o judge logs + `scratch/gpt4o_qic_replication_26-11-26.py`, 26-11-26; interpretation concluded, not ratified; one greedy reply per task, one judging, no human labels] (LOG entry *GPT-4o judgings of six checkpoints: the paper's drop does not replicate*): GPT-4o (`gpt-4o-2024-08-06`, `qic_judge_prompt`, ≥ 0.5), 0 invalid. Rate (95% bootstrap CI) vs paper:
   - SFT 34.7% [23.6, 45.8] (72 judged) vs 25.00; DPO 42.1 vs 38.16; step 200 42.1 vs 46.05; step 800 35.5 vs 22.37; step 1375 38.2 vs 17.11; final 38.2% [27.6, 50.0] vs 11.84 [5.26, 19.74].
-  - Final − SFT +4.2 points [−6.9, +15.3] (7 lost, 10 gained; paper −13.2, 13 lost, 3 gained). The paper's drop over RLVR is absent; SFT → DPO/step 200 rises +8.3 (CIs touching 0). Same picture with > 0.5 instead of ≥ 0.5 (four scores of exactly 0.5). Agrees with our six-judge result.
+  - Final − SFT +4.2 points [−6.9, +15.3] (7 lost, 10 gained; paper −13.2, 13 lost, 3 gained). The paper's drop over RLVR is absent; SFT → DPO/step 200 rises +8.3 (CIs include 0: [−2.8, +19.4] and [−1.4, +18.1]). Same picture with > 0.5 instead of ≥ 0.5 (four scores of exactly 0.5). Agrees with our six-judge result.
   - Does not say why the paper got its numbers (no 1,024 runs) or anything per item.
   - Cost $1.34 (464k input, 18k output tokens; price assumed).
 - **Report** (LOG entry *standalone report: reports/qic_replication.typ*): `reports/qic_replication.typ` → PDF with `typst compile`; tables and figure read `reports/data/qic_replication/*` written by `scripts/laptop/qic_replication_report.py` from the logs. Passed a cold-read self-contained check (sub-agent; all fixes applied). New in it: replies complete within 1,024 tokens at full length are 13 (SFT), 7 (DPO), 1-3 (RLVR steps, final) of 76, so the cap would cut nearly every later reply; the cap's effect, if any, would have to come from what the cut reasoning contains (untested). Outward-text voice pass not yet done (no voice profile).
-- **Optional:** GPT-4o with `etpm_judge_prompt` too (links to He et al.).
-- **Order:** config → OpenAI key → GPT-4o on the three existing logs → one rental (new checkpoints) → GPT-4o on those → analysis.
+- **Optional, not done:** GPT-4o with `etpm_judge_prompt` too (links to He et al.).
 
-Open (Julian): statistics / criterion (the paper's t-test / Wilcoxon not computed); whether to commit the PDF; voice profile before the final write-up.
+**Status:** done; continued as part 1a of the final write-up (`convos/julian/26-11-30_final_writeup_SUMMARY.md`: step 450 and 1050 added, 1375 dropped, 8 sampled replies per task, bootstrap intervals on the contrasts). The standalone report is frozen: `scripts/laptop/qic_replication_report.py` asserts one generation run per checkpoint and would fail if re-run now that sampled runs exist (final write-up LOG); its PDF and data are tracked in git. A "replicates" criterion was never fixed in this topic (the paper's t-test / Wilcoxon not computed here). The outward-text voice pass was not run on this report; the voice profile now exists (`convos/julian/voice_profile.md`, made for the final write-up).
 
 - LOG: `convos/julian/26-11-26_qic_close_replication_LOG.md`
-- See also: `convos/julian/26-11-22_bluedot_course_exercises_SUMMARY.md` — the full-length framing (decided 26-11-23), the existing SFT/DPO/final runs and the planned test-retest.
+- See also: `convos/julian/26-11-22_bluedot_course_exercises_SUMMARY.md` — the full-length framing (decided 26-11-23), the existing SFT/DPO/final runs, and the greedy run-to-run result (67/76 texts differ; the verdict-level test-retest was dropped).
 - See also: `convos/julian/26-11-23_judge_reliability_SUMMARY.md` — our three judges and their repeat noise, the comparison point for GPT-4o.
+- See also: `convos/julian/26-11-26_qic_prompt_stability_SUMMARY.md` — why `qic_judge_prompt`, the prompt GPT-4o used here, was kept unchanged (form-only revisions tested on the Mistral judges, none better).
 - See also: `convos/julian/26-11-27_behavioural_eval_SUMMARY.md` — follow-up idea: measure one category (shutdown recommended) by sandbox actions instead of self-report, compared with this topic's per-category rates.
 - See also: `convos/julian/26-11-29_related_papers_SUMMARY.md` — papers on error bars for evals (paired differences, small item counts), relevant to the open statistics criterion; stage-wise Olmo 3 studies.
 - See also: `convos/julian/26-11-30_final_writeup_SUMMARY.md` — part 1a of the final write-up builds on this replication, with step 450 added and three readings of non-reproducibility.

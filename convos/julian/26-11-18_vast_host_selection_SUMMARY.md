@@ -1,26 +1,26 @@
 # SUMMARY: vast.ai host selection beyond a blacklist (bandit-style)
 
-**Last updated:** 26-11-21 (code committed as e5f4b19; three live tests done. Since then, committed in a second commit: two boot bugs fixed; the abort uses the upper bound of the pull speed with a 2× budget margin; the model learns from replayed polls with censored speeds; quieter output; 12-min pull cap + 6-min build cap. Mode names ratified 26-11-21. Live test 4 found a false abort (fixed). The ssh "bad ownership or modes" fault is fixed by an onstart loop, caught and fixed live on host 314882; 44 tests. The extra layer is the image's provenance attestation, harmless. The two ssh-failure records were deleted (Julian's decision). Open: a full `ic-vast rent` check)
+**Last updated:** 26-12-14 (sync: open items updated from the later rentals in `rentals.jsonl` (the full `ic-vast rent` path, the ssh fix and the watchdog restart have since run for real); `explore`'s rate marked ratified; agent-chosen values marked as such; later known gaps added)
 
 Julian found the permanent host blacklist of `ic-vast` too crude: a host with one bad day was never tried again. He wanted host choice treated as an exploration-exploitation (bandit) problem with hard limits, a Bayesian approach, "a nice clever system", and more precise metrics per rental.
 
 ## Decided (Julian's `C:` answers in the LOG)
 
 - **What is optimised:** setup time (renting to usable machine). Differences under max(3 min, 20%) count nothing.
-- **The value of waiting**, from his choices in the A2 examples: about $6/h when watching, $0.5/h when away.
+- **The value of waiting**, from his choices in the A2 examples: they bracket it at $4.2-9.0/h when watching and below $1.1/h when away; the code uses $6/h and $0.5/h (Claude's point picks inside those brackets).
 - **Failures:** every failure type counts. No host is excluded for good: a bad host is forgiven gradually and sampled again.
 - **Early abort:** speed-based, with automatic re-renting (3 attempts, 30-min boot budget).
   - Since the live tests, it uses Julian's upper bound on the speed so far, with a 2× margin against the pull budget left [decided: chat 26-11-18, transcribed in the LOG].
 - **Boot caps:** 12 min for the pull (download and unpack), then 6 min for vast.ai's build step, abort margin still 2× [decided: Julian's answers 26-11-21, transcribed in the LOG].
 - **`explore` keeps scoring at the watching rate** (Julian asked whether it should use the away rate, then kept the watching rate) [decided: 26-11-21, transcribed in the LOG]. It is meant to be run when away.
-- **Hard filters:** loosened (reliability > 0.8, advertised download ≥ 10 Mbit/s, unverified hosts allowed, CN excluded), so our own data decides.
+- **Hard filters:** loosened "way lower", unverified hosts allowed, CN excluded, so our own data decides. The values (reliability > 0.8, advertised download ≥ 10 Mbit/s) were set by Claude.
 - **Modes:** an exploiting default, explorative and safe modes, offer scores shown, `--offer_id`.
 - **Data:** the history is git-tracked in this repo. Probes are on by default.
-- **Parameters:** half-lives 14 days (speed) and 30 days (failures); the safe mode keeps memory twice as long and counts failures 3×.
+- **Parameters:** half-lives 14 days (speed) and 30 days (failures); the safe mode counts failures 3× and keeps memory longer ("twice as long" is Claude's choice).
 
 ## What exists [verified: `make check` 26-11-21, 44 tests; three live test runs on 26-11-18, see below]
 
-Committed as e5f4b19; everything since the live tests (the fixes and changes listed under Live tests, and the ssh fix) in a second commit on 26-11-21.
+Committed as e5f4b19 (26-11-18); everything since the live tests (the fixes and changes listed under Live tests, and the ssh fix) in a9636c0 (26-11-21).
 
 - **Package `src/ic_eval/vast/`**, command `uv run ic-vast offers | rent | timer | destroy | stats`. Usage in `cli.py`; each module's role in its docstring.
 - **History:** `src/ic_eval/vast/data/rentals.jsonl`, append-only; never edit it.
@@ -62,7 +62,7 @@ Committed as e5f4b19; everything since the live tests (the fixes and changes lis
 - [concluded: simulation, 3 seeded markets] **`explore` must value time at the watching rate.**
   - At the away rate it rarely tried fast-but-pricier hosts, and `hedge` afterwards did as badly as random in one market.
   - At the watching rate, `hedge` afterwards found the best host in all three.
-  - Implemented this way. It deviates from the approved design, so it awaits ratification.
+  - Implemented this way. It deviated from the approved design; Julian later kept it (see Decided).
 - [verified: simulation] **`hedge` never explores.** From an empty history it sticks to its first choice. Run `explore` now and then, so `hedge` has known hosts.
 - [verified: Docker Hub] The image repeats one tiny layer; handled.
 
@@ -87,16 +87,19 @@ Committed as e5f4b19; everything since the live tests (the fixes and changes lis
   - The `obs` column counts speed plus failure observations, so one rental shows as about 2.
   - A crash inside the boot loop loses that attempt's polls.
 
-## Open (Julian)
+## After the live tests: fixes and current status
 
-1. **Live test 4 (26-11-21) found a false abort**, fixed but not yet live-checked: small layers can finish unseen between polls, so the upper bound now runs through the next layer of at least 100 MB (`pull.VISIBLE_LAYER_BYTES`). Details in the LOG entry *live test 4: ...*.
-2. **ssh "bad ownership or modes": fixed** ( it hit 2 of the first 4 rentals that reached `running`).
+1. **Live test 4 (26-11-21) found a false abort**, fixed: small layers can finish unseen between polls, so the upper bound now runs through the next layer of at least 100 MB (`pull.VISIBLE_LAYER_BYTES`). Details in the LOG entry *live test 4: ...*. The later rentals (item 3) include 4 speed aborts; nobody has checked whether any of them was false.
+2. **ssh "bad ownership or modes": fixed** (it hit 2 of the first 4 rentals that reached `running`).
    - **Cause** [verified: trial rental on host 314882, 26-11-21, one rental]: vast.ai's daemon on the host writes `/root/.ssh/authorized_keys` as its own uid (115:999 there), and sshd refuses a key file not owned by root.
    - **Fix** (`src/ic_eval/vast/sshmodes.py`): every rental gets an `--onstart-cmd` loop that, for 15 min from container start, re-owns to root and removes group/other write from `/`, `/root`, `/root/.ssh` and `authorized_keys`. It logs each fix to `vastai logs`. With it, 314882 took the key at the first try. Each attempt records the loop's report in the new field `Attempt.ssh_modes` (schema 2).
    - A `vastai reboot` showed that lines appended to `/root/onstart.sh` (the watchdog's) survive a restart and run.
    - **The two past ssh-failure records were deleted** from `rentals.jsonl` [decided: Julian, 26-11-21, transcribed in the LOG], a one-off exception to the append-only rule. Their pull speeds (28 and 61 MB/s) went with them, so hosts 314882 and 679583 are unknown to the model again. Speeds quoted for them elsewhere in this SUMMARY describe the history before the deletion.
-3. Still unverified: the watchdog restart after a container restart the host triggers (launcher topic), a full `ic-vast rent` with the new code (the trial used its own loop and a small image, not recorded in `rentals.jsonl`).
-4. Committed 26-11-21 at Julian's request (the commit after e5f4b19), before the full `ic-vast rent` check in item 3.
+3. **The full `ic-vast rent` path has since run for real** (this topic's LOG ends before that; the rentals came from later topics, mostly through `ic-serve`) [verified: sync 26-12-14, read from `rentals.jsonl`]: 22 schema-2 attempts from 26-11-21 to 26-12-04, 17 `ready`, 4 `aborted_slow`, 1 `failed`/`ours`. Every attempt that booted carries the ssh-modes loop's report; the loop re-owned `authorized_keys` on 2 of them (both host 679583), and both then got ssh. The watchdog came back after a container restart early in a rental (FEEDBACK.md, entry of 26-11-28; three `end` records show 2 watchdog starts).
+4. **Known gaps found later** (FEEDBACK.md; not fixed as of 26-12-14):
+   - A failed GPU probe (CUDA error 803 on host 190880, 26-12-04) is only a warning: the rental counts as `ready`, and the host model, which learns only speed and boot failures, ranked the host first again.
+   - A container restart right after boot breaks the steps after it (sync, probes); the rental is then recorded as `failed`/`ours` (26-11-28).
+   - Still open from the LOG: the 2× abort margin rests on very few boots; re-check it by replay as rentals accumulate. Cap-aware host choice (needed for caps below about 12 min) is in FUTURE_WORK.md.
 5. **The extra layer `16b73de6e8ad`** (seen on host 679583): the 9 KB SLSA provenance attestation that Docker Hub lists next to the amd64 image, downloaded during the pull, probably by hosts using Docker's containerd image store [assumed]. The pull tracker ignores it; nothing to fix.
 
 - LOG: `convos/julian/26-11-18_vast_host_selection_LOG.md` (entries *framing host selection as a bandit, and questions*, *design: discounted hierarchical Bayesian host model, …*, *implementation, simulation findings, backfilled history*, *live test 1: two boot bugs fixed, staircase pull progress found*, *live tests 2 and 3, and the model after all three*, *upper-bound abort, censored speeds, replayed history, quiet output; facts on the 15-min cap*, *separate pull and build caps*, *9 + 6 caps: what they break, and explore's rate*, *12 + 6 caps implemented, explore help text*, *live test 4: ...*, *the extra layer 16b73de6e8ad is the image's provenance attestation*, *ssh mode fix: onstart loop, caught on host 314882*, *the two ssh-failure records deleted*)

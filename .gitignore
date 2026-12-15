@@ -12,6 +12,10 @@ scratch/
 # Secrets
 .env
 
+# Compiled reports: build with `typst compile reports/<name>.typ`. The critique's PDF is
+# published as a GitHub Release by .github/workflows/release-report.yml.
+reports/*.pdf
+
 # Python
 .venv/
 __pycache__/

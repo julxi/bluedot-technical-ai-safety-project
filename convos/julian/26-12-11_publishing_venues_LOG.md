@@ -81,3 +81,24 @@ Would (b) include all replies?
 Proposed scope [proposed]: every reply the paper's numbers come from, in full (thinking and answer, plus finish reason and token count), and every judging of those replies. That is greedy replies at the seven checkpoints (7 × 76 = 532), sampled replies (7 × 76 × 8 = 4,256), the multiple-choice runs, and the two 1,024-token reference runs of the final model. Left out: exploratory runs not in the paper (older Phi-4/Mistral judges, prompt-stability rounds, step 1375); they could go in as a second table marked "not used in the paper".
 
 Size estimate [assumed, not measured]: median reply ≈ 1,900 tokens (`reports/data/final_writeup/lengths.csv`, greedy), so roughly 8 KB of text per reply; ≈ 5,000 free-text replies → ≈ 40 MB of text, a few MB of judgings, ≈ 10 MB compressed. The thinking text is most of it; dropping it would cut the size but also what makes the cut-off finding checkable (66 of 76 final replies end mid-thinking at 1,024 tokens).
+
+---
+
+C: (transcribed from chat) I'd like to stop tracking the pdf's in the reports folder. I still want the critique pdf to be accesible without compilation though. What can I do?
+
+---
+
+C: (transcribed from chat) yes, write the workflow and untrack the pdfs
+
+---
+
+26-12-15, Claude Opus 5.5 — *report PDFs untracked, critique PDF published as a GitHub Release; repo found to be public*
+
+The "yes" answers my proposal to compile the critique in GitHub Actions and attach the PDF to a GitHub Release, instead of keeping it in git.
+
+- `.github/workflows/release-report.yml`: pushing a tag `report-v*` compiles `reports/rlvr_ic_critique.typ` with Typst 0.14.2 and creates a release with the PDF. [verified: `actionlint` passes; compiling from a clean copy of the git index with only Typst's built-in fonts gives the same text as the local PDF, 26-12-15]. The workflow itself hasn't run on GitHub yet.
+- `README.md` links to `releases/latest/download/rlvr_ic_critique.pdf`. The link works only after the first release exists.
+- `reports/*.pdf` is gitignored, and the three PDFs are removed from the index (local files kept). Old versions stay in the git history.
+- Open: `reports/judge_vs_mc.typ` cites `reports/qic_replication.pdf` as "in the repository above", which stops being true. Options: cite the `.typ`, or attach that PDF to the release.
+
+The GitHub repository is already public [verified: its page answers 200 without a login, 26-12-15]. So the repository link in the critique's Appendix A works, but the dataset-licence question (InstrumentalEval prompts in `data/input/etpm.json`, copied from a repo with no licence), which was to be settled before going public, is now live. Raised with Julian in chat.
